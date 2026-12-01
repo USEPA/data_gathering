@@ -31,6 +31,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
+import gov.epa.QSAR.utilities.JsonUtilities;
 import gov.epa.api.ExperimentalConstants;
 import gov.epa.exp_data_gathering.parse.BCFUtilities;
 import gov.epa.exp_data_gathering.parse.ChemicalNameFixer;
@@ -43,6 +44,7 @@ import gov.epa.exp_data_gathering.parse.ParseUtilities;
 import gov.epa.exp_data_gathering.parse.PublicSource;
 import gov.epa.exp_data_gathering.parse.TextUtilities;
 import gov.epa.exp_data_gathering.parse.UnitConverter;
+import gov.epa.exp_data_gathering.parse.QSAR_ToolBox2.EchaExcelReader.EchaChemical;
 import gov.epa.ghs_data_gathering.Utilities.Utilities;
 
 public class RecordQSAR_ToolBox2 {
@@ -54,7 +56,9 @@ public class RecordQSAR_ToolBox2 {
 
 	static final Pattern SYN_SPLIT = Pattern.compile("\\s*[;|]\\s*");
 	static final Pattern DTXSID_PATTERN = Pattern.compile("DTXSID\\s*: ?\\s*(DTXSID\\d+)", Pattern.CASE_INSENSITIVE);
-
+	private static final Pattern ECNUMBER_PATTERN =
+		    Pattern.compile("EC\\s*Number\\s*:\\s*([^;\\s]+)", Pattern.CASE_INSENSITIVE);
+	
 	static transient final Set<String> printedHandleMessages = new HashSet<>();
 	static transient final Set<String> toms_other = new HashSet<>();
 	static transient final Set<String> poms_other = new HashSet<>();
@@ -455,6 +459,33 @@ public class RecordQSAR_ToolBox2 {
 	public String Tribe;
 	public String Vehicle;
 
+	
+	private transient static Hashtable<String,String>htWebpageFromCAS=new Hashtable<>();
+	private transient static Hashtable<String,String>htWebpageFromECNumber=new Hashtable<>();
+	private transient static Hashtable<String,String>htWebpageFromName=new Hashtable<>();
+	
+	static {
+		List<EchaChemical> chemicals = EchaExcelReader.readEchaChemicalsFromExcel("data\\experimental\\QSAR_Toolbox\\excel files\\reach_registrations.xlsx");
+
+		
+		for(EchaChemical ec:chemicals) {
+			String webpage=ec.overviewLink.replace("overview","dossier-list/reach/dossiers/active");
+			if(!ec.casNumber.equals("-"))
+				htWebpageFromCAS.put(ec.casNumber, webpage);
+			
+			if(!ec.ecNumber.equals("-")) 
+				htWebpageFromECNumber.put(ec.ecNumber, webpage);
+			
+			if(!ec.name.equals("-")) 
+				htWebpageFromName.put(ec.name, webpage);
+
+		}
+		
+//		System.out.println(JsonUtilities.gsonPretty.toJson(htWebpageFromCAS));
+		
+	}
+	
+	
 	public ExperimentalRecord toExperimentalRecord(ParseQSAR_ToolBox2 pqt,
 			Hashtable<String, Species> htSpeciesByBinomialName,
 			Hashtable<String, List<Species>> htSpeciesByCommonName) {
@@ -587,12 +618,20 @@ public class RecordQSAR_ToolBox2 {
 		return matcher.find() ? matcher.group(1) : null;
 	}
 
+	static String parseECNumber(String input) {
+		if (input == null || input.isBlank())
+			return null;
+		Matcher matcher = ECNUMBER_PATTERN.matcher(input);
+		return matcher.find() ? matcher.group(1) : null;
+	}
+	
 	ExperimentalRecord createBaseRecord() {
 		ExperimentalRecord er = new ExperimentalRecord();
 		er.parameter_values = new ArrayList<>();
 		er.experimental_parameters = new HashMap<>();
-		setSourceInformation(er);
 		setIdentifiers(er);
+		setSourceInformation(er);
+		
 		return er;
 	}
 
@@ -600,6 +639,19 @@ public class RecordQSAR_ToolBox2 {
 		er.source_name = sourceName;
 		er.original_source_name = Database;
 		er.url = this.URL;
+		
+		if(er.casrn!=null && htWebpageFromCAS.containsKey(er.casrn)) {
+			er.url=htWebpageFromCAS.get(er.casrn);
+		} else if(er.ec_number!=null && htWebpageFromECNumber.containsKey(er.ec_number)) {
+			er.url=htWebpageFromECNumber.get(er.ec_number);
+
+		} else if(er.chemical_name!=null && htWebpageFromName.containsKey(er.chemical_name)) {
+			er.url=htWebpageFromName.get(er.chemical_name);
+//			System.out.println(er.chemical_name+"\t"+er.url);
+		} else {
+			System.out.println(er.chemical_name+"\tno web link");
+		}
+		
 	}
 
 	boolean hasNoLettersAscii(String s) {
@@ -641,6 +693,11 @@ public class RecordQSAR_ToolBox2 {
 		if (this.Additional_Ids != null && this.Additional_Ids.contains("DTXSID :")) {
 			er.dsstox_substance_id = parseDtxsid(Additional_Ids);
 		}
+		
+		if (this.Additional_Ids != null && this.Additional_Ids.contains("EC Number:")) {
+			er.ec_number = parseECNumber(Additional_Ids);
+		}
+
 
 		er.smiles = this.SMILES;
 		if (er.smiles != null && er.smiles.contains("missing"))
@@ -1123,5 +1180,11 @@ public class RecordQSAR_ToolBox2 {
 			e.printStackTrace();
 		}
 		return htSpecies;
+	}
+	
+	public static void main(String[] args) {
+		
+		
+		
 	}
 }
