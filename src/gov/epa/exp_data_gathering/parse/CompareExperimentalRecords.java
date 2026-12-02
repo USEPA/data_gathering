@@ -69,7 +69,7 @@ public class CompareExperimentalRecords {
 			return recsAll;
 		}
 
-		private TreeMap<String, ExperimentalRecords> getTreeMapByCAS(String propertyName, String units,
+		public TreeMap<String, ExperimentalRecords> getTreeMapByCAS(String propertyName, String units,
 				ExperimentalRecords experimentalRecords) {
 			TreeMap<String,ExperimentalRecords>ht=new TreeMap<>();
 			for(ExperimentalRecord er:experimentalRecords) {
