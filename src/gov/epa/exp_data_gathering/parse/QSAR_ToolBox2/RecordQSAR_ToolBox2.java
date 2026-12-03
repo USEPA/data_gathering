@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.Vector;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -628,7 +629,7 @@ public class RecordQSAR_ToolBox2 {
 	ExperimentalRecord createBaseRecord() {
 		ExperimentalRecord er = new ExperimentalRecord();
 		er.parameter_values = new ArrayList<>();
-		er.experimental_parameters = new HashMap<>();
+		er.experimental_parameters = new TreeMap<>();//sorted by key
 		setIdentifiers(er);
 		setSourceInformation(er);
 		
@@ -636,6 +637,7 @@ public class RecordQSAR_ToolBox2 {
 	}
 
 	void setSourceInformation(ExperimentalRecord er) {
+		
 		er.source_name = sourceName;
 		er.original_source_name = Database;
 		er.url = this.URL;
@@ -649,8 +651,9 @@ public class RecordQSAR_ToolBox2 {
 			er.url=htWebpageFromName.get(er.chemical_name);
 //			System.out.println(er.chemical_name+"\t"+er.url);
 		} else {
-			System.out.println(er.chemical_name+"\tno web link");
+//			System.out.println(er.chemical_name+"\tno web link");
 		}
+//		System.out.println(er.url);
 		
 	}
 
@@ -829,6 +832,91 @@ public class RecordQSAR_ToolBox2 {
 				er.measurement_method = "Batch Equilibrium Method";
 			}
 		}
+	}
+	
+	public Double getValueInDays(String obs_duration, String units) {
+
+		if (obs_duration == null)
+			return null;
+
+		if (obs_duration.contains("-")) {
+			// Handle range values, e.g., "1-5"
+			String[] parts = obs_duration.split("-");
+			if (parts.length == 2) {
+				try {
+					Double low = Double.parseDouble(parts[0]);
+					Double high = Double.parseDouble(parts[1]);
+					obs_duration = String.valueOf((low + high) / 2);
+				} catch (NumberFormatException e) {
+					return null;
+				}
+			}
+		}
+
+		Double studyDurationValue = Double.parseDouble(obs_duration);
+
+		switch (units) {
+
+		case "d":
+		case "dpf":
+		case "dph":
+		case "dpu":
+			return studyDurationValue;
+		case "wk":
+			return studyDurationValue *= 7.0;
+		case "mo":
+			return studyDurationValue *= 30.0;
+		case "yr":
+			return studyDurationValue *= 365.0;
+		case "h":
+		case "hpf":
+		case "hph":
+			return studyDurationValue /= 24.0;
+		case "mi":// minutes
+			return studyDurationValue /= 1440.0;
+		case "min": // minutes
+			return studyDurationValue /= 1440.0;
+		case "s":// seconds
+			return studyDurationValue /= (1440.0 * 60);
+
+		case "-":
+		case "NR":
+			// System.out.println("No study duration units for ToxVal ID " + toxval_id);
+			return null;
+		default:
+			// System.out.println("Unknown observation duration units for ToxVal ID " +
+			// test_id + ": " + obs_duration_unit);
+			return null;
+		}
+
+	}
+	
+	public ParameterValue setObservationDuration(ExperimentalRecord er) {
+		if (Duration_Unit == null) {
+			// er.keep = false;
+			// er.reason = "Missing duration unit";
+			return null;
+		}
+
+//		System.out.println(Duration_Qualifier);
+		Double mean = getValueInDays(Duration_MeanValue, Duration_Unit);
+		Double min = getValueInDays(Duration_MinValue, Duration_Unit);
+		Double max = getValueInDays(Duration_MaxValue, Duration_Unit);
+
+		String parameterName = "Observation duration";
+		ParameterValue pv = new ParameterValue();
+		pv.parameter.name = parameterName;
+
+		pv.value_min = min;
+		pv.value_max = max;
+		pv.value_point_estimate = mean;
+		
+		pv.unit.name = "DAYS";
+		pv.unit.abbreviation = "days";
+		er.parameter_values.add(pv);
+		
+		return pv;
+
 	}
 
 	boolean hasString(List<String> examples, String str) {

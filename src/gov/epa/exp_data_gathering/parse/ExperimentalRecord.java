@@ -17,6 +17,7 @@ public class ExperimentalRecord {
 	//ID fields:
 	public String comboID;//
 	public String casrn;//Chemical abstracts service number (only if provided by the reference)
+	public String ec_number;//ECHA chemical number
 	public String dsstox_substance_id; //DSSTox substance identifier
 	public String dsstox_compound_id; //DSSTox substance identifier
 	public String einecs;
@@ -85,6 +86,8 @@ public class ExperimentalRecord {
 	public String reason;//If keep=false or flag=true, why? TODO add separate reason_flag and reason_keep?
 
 	public String dataset;//sometimes we want to keep track of original spitting into T and P
+
+	
 
 	
 	//TODO do we need parent url too? sometimes there are several urls we have to follow along the way to get to the final url
@@ -361,6 +364,17 @@ public class ExperimentalRecord {
 		
 		if (good) return "OK";
 		else return "min and max not within tolerance";
+	}
+	
+	public String getMeasurementMethod() {
+		if(measurement_method!=null)
+			return measurement_method;
+		else if (experimental_parameters!=null && experimental_parameters.containsKey(ExperimentalConstants.expParamMeasurementMethod)) {
+			return (String)experimental_parameters.get(ExperimentalConstants.expParamMeasurementMethod);
+		} else {
+			return null;
+		}
+		
 	}
 
 	public String toJSON() {

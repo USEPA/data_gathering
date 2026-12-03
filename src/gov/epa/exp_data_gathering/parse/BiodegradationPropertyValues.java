@@ -445,24 +445,24 @@ public class BiodegradationPropertyValues {
 			put301F("degradation percentage was obtained from BOD/ThOD as per guidelines described in OECD 301 F",
 					true);
 			put301F("ThOD NH4", true);
-			put301F("% biodegradation: BOD / ThOD NH3 ï¿½ 100", true);
+			put301F("% biodegradation: BOD / ThOD NH3 × 100", true);
 			put301F("% biodegradation based on ThOD NHO3", true); // IUCLID typo for NO3
 			put301F("BOD: ThOD ratio", true);
 			put301F("oxygen consumption", true); // Ensure parser filters for unit == "%"
-			put301F("% biodegradation = 100 ï¿½ BOD / ThODNO3", true);
+			put301F("% biodegradation = 100 × BOD / ThODNO3", true);
 			put301F("% biodegradation based on ThOD NH4", true);
 			put301F("% biodegradation (ThODNO3)", true);
 			put301F("ThOD (NH4)", true);
 			put301F("ThOD-NO3", true);
 			put301F("Theoretical Oxygen Demand (ThOD)NH4", true);
-			put301F("% biodegradation: BOD / ThOD NH4 ï¿½ 100", true);
+			put301F("% biodegradation: BOD / ThOD NH4 × 100", true);
 			put301F("BOD & ThOD", true);
 			put301F("Percentage of Theoretical Oxygen Demand", true);
 			put301F("on the basis of values of BOD and ThOD", true);
-			put301F("% biodegradation: BOD / ThOD NO3 ï¿½ 100", true);
+			put301F("% biodegradation: BOD / ThOD NO3 × 100", true);
 			put301F("ThODN03", true); // IUCLID typo (zero instead of O)
 			put301F("BOD of ThOD", true);
-			put301F("% biodegradation: 100 ï¿½ BOD / ThODNO3", true);
+			put301F("% biodegradation: 100 × BOD / ThODNO3", true);
 			put301F("% degradation (based on ThOD_NH4 and ThOD_NO3)", true);
 			put301F("Biochemical oxygen demand", true);
 			put301F("O2 uptake in the test solutions", true); // Verify unit == "%"
@@ -484,8 +484,8 @@ public class BiodegradationPropertyValues {
 			put301F("Theoretical oxygen demand", true); // Verify unit == "%"
 			put301F("% ThOD NO3 and ThOD NH4", true);
 			put301F("O2 consumption, TOC removal", true); // Ensure parser extracts O2 consumption (%)
-			put301F("% biodegradation: 100 ï¿½ BOD / ThODNH4", true);
-			put301F("% biodegradation = 100 ï¿½ BOD / ThODNH4", true);
+			put301F("% biodegradation: 100 × BOD / ThODNH4", true);
+			put301F("% biodegradation = 100 × BOD / ThODNH4", true);
 			put301F("ThODNO3", true);
 			put301F("ThOD (NO3)", true);
 			put301F("Percentage of biodegradation (Based on ThOD NH4)", true);
@@ -509,8 +509,8 @@ public class BiodegradationPropertyValues {
 			put301F("Theoretical Oxygen Demand (ThOD) [%]", true);
 			put301F("ThOD [%]", true);
 			put301F("Biochemical Oxygen Demand (BOD)", true);
-			put301F("% biodegradation = 100 ï¿½ BOD / ThODNH4 Without nitrification", true);
-			put301F("% biodegradation = 100 ï¿½ BOD / ThODNO3 With nitrification", true);
+			put301F("% biodegradation = 100 × BOD / ThODNH4 Without nitrification", true);
+			put301F("% biodegradation = 100 × BOD / ThODNO3 With nitrification", true);
 			put301F("% degradation (BOD/ThODNH4)", true);
 			put301F("BOD (Biochemical Oxygen Demand)", true);
 			put301F("% degradation by BOD", true);
@@ -522,10 +522,12 @@ public class BiodegradationPropertyValues {
 			put301F("% degradation BOD/COD", true); // COD used for mixtures/UVCBs
 			put301F("BOD/COD", true);
 			put301F("BOD28/COD", true);
-			put301F("CSB", true); // German for COD
-			put301F("COD", true);
-			put301F("dissolved oxygen %", true);
 			put301F("manometric respiration test", true);
+
+			put301F("dissolved oxygen %", false);//TMM
+			put301F("COD", false);//TMM % COD removal is for 302B
+			put301F("CSB", false); // German for COD, but just COD is used for 302B
+
 			
 			// =========================
 			// 301F - FALSE: Controls, 10-day window, BOD5, COD, Non-301F, and Unspecified
@@ -876,7 +878,7 @@ public class BiodegradationPropertyValues {
 		final double HIGH = 95.0; // 95%
 
 		// Setup
-		er.property_name = ExperimentalConstants.strPercentageBiodegradation;
+		er.property_name = ExperimentalConstants.expParamPercentBiodegradation;
 		er.property_value_units_final = ExperimentalConstants.str_dimensionless;
 
 		er.property_value_point_estimate_original = estimate.point;
@@ -983,7 +985,7 @@ public class BiodegradationPropertyValues {
 		} else if (er.property_name.equals(ExperimentalConstants.strRBIODEG_multiclass)) {
 			convertToMulticlass(er, estimate, duration, interpretation);
 
-		} else if (er.property_name.equalsIgnoreCase(ExperimentalConstants.strPercentageBiodegradation)) {
+		} else if (er.property_name.equalsIgnoreCase(ExperimentalConstants.expParamPercentBiodegradation)) {
 			convertToContinuous(er, estimate, duration);
 		}
 	}
@@ -1656,7 +1658,7 @@ public class BiodegradationPropertyValues {
 		return rbs;
 	}
 
-	public static void setPropertyValueString(ExperimentalRecord er, Estimate estimate, double duration) {
+	public static void setPropertyValueString(ExperimentalRecord er, Estimate estimate, Double duration) {
 
 		// Following code seems redundant since er.property_value_min_original is set
 		// from estimate.min:
@@ -1677,14 +1679,16 @@ public class BiodegradationPropertyValues {
 			er.property_value_string = Parse.formatValue(er.property_value_point_estimate_original);
 		}
 
+		String measurement_method=er.getMeasurementMethod();
+		
+			
 		if (er.property_value_string != null) {
-
-//			String measurment_method = (String)er.experimental_parameters.get("measurement_method");
-
-			DecimalFormat df = new DecimalFormat("0.#");
-
-			er.property_value_string += " " + er.measurement_method + " in " + duration + " days";
-			// System.out.println(er.property_value_string);
+			if(measurement_method!=null) {
+				er.property_value_string += " " + measurement_method;	
+			}
+			if(duration!=null) {
+				er.property_value_string += " in " + duration + " days";				
+			}
 		}
 	}
 

@@ -118,7 +118,7 @@ public class ParseRIFM_2026_08_12 extends Parse {
 			subfolder = "RBiodeg 301F RIFM (10 day window)";
 		} else if (property.equals(ExperimentalConstants.strRBIODEG_10_day2)) {
 			subfolder = "RBiodeg 301F RIFM (10 day window) 2";
-		} else if (property.equals(ExperimentalConstants.strPercentageBiodegradation)) {
+		} else if (property.equals(ExperimentalConstants.strPercentBiodegradation)) {
 			subfolder = "Percent Biodegradation 301F RIFM";
 		} else if (property.equals(ExperimentalConstants.strRBIODEG_multiclass)) {
 			subfolder = "RBiodeg 301F RIFM multiclass";
@@ -142,10 +142,14 @@ public class ParseRIFM_2026_08_12 extends Parse {
 
 		p.removeDuplicates=false;
 		
-//		List<String>properties=Arrays.asList(ExperimentalConstants.strRBIODEG,ExperimentalConstants.strRBIODEG_10_day,ExperimentalConstants.strPercentageBiodegradation);
-//		List<String>properties=Arrays.asList(ExperimentalConstants.strRBIODEG_multiclass);
-		List<String>properties=Arrays.asList(ExperimentalConstants.strRBIODEG_10_day2);
+		List<String>properties=new ArrayList<>();
+		properties.add(ExperimentalConstants.strRBIODEG);
+		properties.add(ExperimentalConstants.strRBIODEG_10_day);
+		properties.add(ExperimentalConstants.strPercentBiodegradation);
+		properties.add(ExperimentalConstants.strRBIODEG_multiclass);
+		properties.add(ExperimentalConstants.strRBIODEG_10_day2);
 
+		
 		for (String property:properties) {
 			p.setProperty(property);
 			p.writeJsonExperimentalRecordsFile=true;

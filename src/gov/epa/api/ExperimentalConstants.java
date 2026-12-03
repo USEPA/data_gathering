@@ -89,9 +89,7 @@ public class ExperimentalConstants {
 	public static final String str301C ="301 C";
 
 	
-	public static final String strOXYGENCONSUMPTION = "Percent O2 consumption";
-	public static final String strPercentageBiodegradation = "Percentage biodegradation";
-	
+	public static final String strPercentBiodegradation="Percent biodegradation";
 
 	
 	//Add list of well defined property units here:
@@ -364,7 +362,8 @@ public class ExperimentalConstants {
 	public static final String strSkinSensitizationLLNA_EC3="SkinSensitizationLLNA EC3";
 	public static final String strSkinSensitizationLLNA_SI="SkinSensitizationLLNA SI";
 	
-	public static final String strParameterSoilType = "Soil_Type";
+
+
 	
 	// Experimental Parameter Names
 	public static final String expParamMediaType = "Media type";
@@ -385,9 +384,15 @@ public class ExperimentalConstants {
 	public static final String expParamExposureType = "exposure_type";
 	public static final String expParamPh = "pH";
 	public static final String expParamGuideline = "Test guideline";
+	public static final String expParamGuidelineCompliance = "Test guideline compliance";
+	public static final String expParamGuidelineQualifier = "Test guideline qualifier";
 	public static final String expParamObservationDuration = "Observation duration";
 	public static final String expParamReliability = "Reliability";
 	public static final String expParamValueWholeBody = "whole body";
+	public static final String expParamPercentBiodegradation="Percent biodegradation";
+	public static final String expParamOxygenConsumption = "Percent O2 consumption";
+	public static final String expParamSoilType = "Soil_Type";
+
 
 	// Data Source Names
 	public static final String sourceEcha = "ECHA REACH";
@@ -1460,6 +1465,7 @@ public class ExperimentalConstants {
 		Map.entry("not specified", ""),
 		Map.entry("", "")
 	);
+	
 
 
 }

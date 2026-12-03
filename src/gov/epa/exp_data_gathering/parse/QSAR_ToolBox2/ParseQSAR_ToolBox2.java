@@ -349,15 +349,15 @@ public class ParseQSAR_ToolBox2 extends Parse {
 //		TODO assign flow-through for NITE records with guideline not set to flow-through since most of records in that spreadsheet are flow-through and Japanese are consistent in the method they use
 		
 		
-//		String[] filenames = { fileNameBCF_ECHA_REACHNew };
+		String[] filenames = { fileNameBCF_ECHA_REACHNew };
 //		String [] filenames= {fileNameBCF_NITENew, fileNameBCF_ECHA_REACHNew};
-		String [] filenames= {fileNameBCF_NITENew};
+//		String [] filenames= {fileNameBCF_NITENew};
 		RecordQSAR_ToolBox2.omitBasedOnGLPCompliance = true;
 		
 		for (String filename : filenames) {
 			ParseQSAR_ToolBox2 p = new ParseQSAR_ToolBox2(filename);
 			p.charset = "UTF-8";
-			p.generateOriginalJSONRecords = true;
+			p.generateOriginalJSONRecords = false;
 			p.removeDuplicates = false;
 			p.writeJsonExperimentalRecordsFile = true;
 			p.writeExcelExperimentalRecordsFile = true;
@@ -378,7 +378,7 @@ public class ParseQSAR_ToolBox2 extends Parse {
 	static void runKoc() {
 		
 		IOUtils.setByteArrayMaxOverride(200000000);
-		ParseQSAR_ToolBox p=new ParseQSAR_ToolBox(fileNameKoc);
+		ParseQSAR_ToolBox2 p=new ParseQSAR_ToolBox2(fileNameKoc);
 		
 //		ExcelSourceReader.encoding="ISO-8859-1";//gets degrees but not <=
 //		ExcelSourceReader.encoding="UTF-16";//no
@@ -407,7 +407,7 @@ public class ParseQSAR_ToolBox2 extends Parse {
 	static void runPhyschem() {
 		
 		IOUtils.setByteArrayMaxOverride(200000000);
-		ParseQSAR_ToolBox p=new ParseQSAR_ToolBox(fileNamePhyschem);
+		ParseQSAR_ToolBox2 p=new ParseQSAR_ToolBox2(fileNamePhyschem);
 		
 //		ExcelSourceReader.encoding="ISO-8859-1";//gets degrees but not <=
 //		ExcelSourceReader.encoding="UTF-16";//no
@@ -424,9 +424,9 @@ public class ParseQSAR_ToolBox2 extends Parse {
 	}
 
 	private static void runParse(String endpoint, String guideline, String fileName, String date) {
-	    ParseQSAR_ToolBox p = new ParseQSAR_ToolBox(endpoint, guideline, fileName, date);
+	    ParseQSAR_ToolBox2 p = new ParseQSAR_ToolBox2(endpoint, guideline, fileName, date);
 	    p.maxExcelRows = 100000;
-	    p.generateOriginalJSONRecords = true;
+	    p.generateOriginalJSONRecords = false;
 	    p.removeDuplicates = false;
 	    p.writeJsonExperimentalRecordsFile = true;
 	    p.writeExcelExperimentalRecordsFile = true;
@@ -445,22 +445,16 @@ public class ParseQSAR_ToolBox2 extends Parse {
 
 		IOUtils.setByteArrayMaxOverride(200000000);
 		
-		RecordQSAR_ToolBox.omitBasedOnGLPCompliance=true;
+		RecordQSAR_ToolBox2.omitBasedOnGLPCompliance=true;
 
-		runParse(ExperimentalConstants.strRBIODEG,
-		         ExperimentalConstants.str301F,
-		         fileNameBiodegWaterScreeningECHA_REACHNew,
-		         "2026-08-04");
+		runParse(ExperimentalConstants.strRBIODEG, ExperimentalConstants.str301F,
+				fileNameBiodegWaterScreeningECHA_REACHNew, "2026-08-04");
 
-//		runParse(ExperimentalConstants.strRBIODEG_10_day,
-//		         ExperimentalConstants.str301F,
-//		         fileNameBiodegWaterScreeningECHA_REACHNew,
-//		         "2026-08-04");
-//		
-//		runParse(ExperimentalConstants.strRBIODEG_multiclass,
-//        ExperimentalConstants.str301F,
-//        fileNameBiodegWaterScreeningECHA_REACHNew,
-//        "2026-08-04");
+//		runParse(ExperimentalConstants.strRBIODEG_10_day, ExperimentalConstants.str301F,
+//				fileNameBiodegWaterScreeningECHA_REACHNew, "2026-08-04");
+//
+//		runParse(ExperimentalConstants.strRBIODEG_multiclass, ExperimentalConstants.str301F,
+//				fileNameBiodegWaterScreeningECHA_REACHNew, "2026-08-04");
 //
 //		runParse(ExperimentalConstants.strRBIODEG,
 //		         ExperimentalConstants.str301C,
@@ -474,8 +468,8 @@ public class ParseQSAR_ToolBox2 extends Parse {
 
 	}
 	public static void main(String[] args) {
-		runBCF();
-//		runBiodegWaterScreening();
+//		runBCF();
+		runBiodegWaterScreening();
 //		runKoc();
 //		run96hrAcuteFishTox();
 //		runPhyschem();
