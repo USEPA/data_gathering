@@ -401,6 +401,8 @@ public class ExperimentalConstants {
 	public static final String guidelineOecd210 = "OECD Guideline 210";
 	public static final String guidelineOecd319a = "OECD Guideline 319A";
 	public static final String guidelineOecd319b = "OECD Guideline 319B";
+	public static final String guidelineEnvironmentCanada = "Environment Canada EPS 1/RM/9";
+	public static final String guidelineAnkley = "Ankley et al. 2001";
 
 	public static final Map<String, String> guidelineHashMap = Map.ofEntries(
 		Map.entry("OECD Guideline 305 (Bioaccumulation in Fish: Aqueous and Dietary Exposure) -I: Aqueous Exposure Bioconcentration Fish Test", "OECD Guideline 305-I"),
@@ -447,7 +449,34 @@ public class ExperimentalConstants {
 		Map.entry("OECD 319B", guidelineOecd319b),
 		Map.entry("OECD 319B - Determination of in vitro intrinsic clearance using Rainbow trout liver S9 subcellular fraction (RT-S9)", guidelineOecd319b),
 		Map.entry("OECD 319B : Determination of in vitro intrinsic clearance using rainbow trout liver S9 subcellular fraction (RT-S9)", guidelineOecd319b),
-		Map.entry("OECD Guideline 319B: Determination of in vitro intrinsic clearance using rainbow trout liver S9 sub-cellular fraction (RT-S9)", guidelineOecd319b)
+		Map.entry("OECD Guideline 319B: Determination of in vitro intrinsic clearance using rainbow trout liver S9 sub-cellular fraction (RT-S9)", guidelineOecd319b),
+		Map.entry("Organization for Economic Cooperation and Development", "OECD (unspecified)"),
+		Map.entry("Organization for Economic Cooperation and Development- 2012 TEST 305", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- 2019 TEST 203", guidelineOecd203),
+		Map.entry("Organization for Economic Cooperation and Development- OECD 305", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- OECD 305, 2004", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- OECD GUIDELINES TEST NO. 210, 1992", guidelineOecd210),
+		Map.entry("Organization for Economic Cooperation and Development- OECD NO. 305, 1996", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- OECD NO. 305, 2012", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- OECD TEST 305", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- OECD TEST GUIDELINE NO. 305", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- OECD TEST GUIDELINE NO. 305, 2012", guidelineOecd305),
+		Map.entry("Organization for Economic Cooperation and Development- OECD, 2012", guidelineOecd305),
+		Map.entry("American Society for Testing and Materials- 1978 TEST 1022-84", "ASTM 1022-84"),
+		Map.entry("Environment Canada- 1990 REPORT EPS/1/RM/9", guidelineEnvironmentCanada),
+		Map.entry("Environment Canada- EPS1/RM/9", guidelineEnvironmentCanada),
+		Map.entry("Other Method- ANKLEY ET AL. (2001)", guidelineAnkley),
+		Map.entry("Other Method- ANKLEY, G. T., JENSEN, K. M., KAHL, M. D, KORTE, J. J., AND MAKYNEN, E. A. (2001). DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290", guidelineAnkley),
+		Map.entry("Other Method- LIAO ET AL (2003) AND TSAI AND LIAO (2006)", "Liao et al. 2003/2006"),
+		Map.entry("Other Method- SUHENDRAYATNA ET AL. 2001, 2002", "Suhendrayatna et al. 2001/2002"),
+		Map.entry("U.S.EPA Pesticide Assessment Guideline Subdivision E", "US EPA Pesticide Assessment Guideline Subdivision E"),
+		Map.entry("US EPA OPP 165-4 (Laboratory Studies of Pesticide Accumulation in Fish)", "US EPA OPP 165-4"),
+		Map.entry("US EPA OPP 72-6 (Aquatic Organism Accumulation Tests)", "US EPA OPP 72-6"),
+		Map.entry("US EPA OTS 797.1520 (Fish Bioconcentration Test-Rainbow Trout)", "US EPA OTS 797.1520"),
+		Map.entry("USEPA and OECD methods", "US EPA/OECD (unspecified)"),
+		Map.entry("USEPA and OECD methods- OECD TEST NO. 305 (2012),US EPA EPA 712-C-16-003 (2016)", guidelineOecd305),
+		Map.entry("USEPA and Other Methods- US EPA (2002) EPA/600/R-01/067; ANKLEY, G.T., JENSEN, K.M., KAHL, M.D., KORTE, J.J., MAKYNEN, E.A. 2001. DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290", "guidelineAnkley"),
+		Map.entry("USEPA and STDMETH methods", "US EPA/STDMETH (unspecified)")
 	);
 
 	public static final Map<String, String> ecotoxResponseSiteMap = Map.ofEntries(
