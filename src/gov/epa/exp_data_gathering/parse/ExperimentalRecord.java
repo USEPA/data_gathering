@@ -24,6 +24,7 @@ public class ExperimentalRecord {
 	public String synonyms;//	Pipe deliminated synonyms (only if provided in the reference)
 	public String smiles;//Simplified Molecular Input Line Entry System for molecular structure (only if provided in the reference)
 	public String formula;
+	public String ec_number;
 	
 	public Double molecular_weight;//for convenience (not stored in db)
 	
@@ -85,6 +86,7 @@ public class ExperimentalRecord {
 	public String reason;//If keep=false or flag=true, why? TODO add separate reason_flag and reason_keep?
 
 	public String dataset;//sometimes we want to keep track of original spitting into T and P
+
 
 	
 	//TODO do we need parent url too? sometimes there are several urls we have to follow along the way to get to the final url
