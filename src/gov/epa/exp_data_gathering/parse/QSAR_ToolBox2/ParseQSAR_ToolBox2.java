@@ -349,9 +349,10 @@ public class ParseQSAR_ToolBox2 extends Parse {
 //		TODO assign flow-through for NITE records with guideline not set to flow-through since most of records in that spreadsheet are flow-through and Japanese are consistent in the method they use
 		
 		
-//		String[] filenames = { fileNameBCF_ECHA_REACHNew };
-//		String [] filenames= {fileNameBCF_NITENew, fileNameBCF_ECHA_REACHNew};
-		String [] filenames= {fileNameBCF_NITENew};
+		// String[] filenames = { fileNameBCF_ECHA_REACHNew };
+		// String [] filenames= {fileNameBCF_NITENew, fileNameBCF_ECHA_REACHNew};
+		// String [] filenames= {fileNameBCF_NITENew};
+		String [] filenames = {fileNameBCF_ECHA_REACHNew, fileNameBCF_CanadaNew, fileNameBCF_CEFICNew, fileNameBCF_NITENew};
 		RecordQSAR_ToolBox2.omitBasedOnGLPCompliance = true;
 		
 		for (String filename : filenames) {

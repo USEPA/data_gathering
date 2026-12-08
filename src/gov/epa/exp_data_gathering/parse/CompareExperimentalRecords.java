@@ -1193,11 +1193,11 @@ public class CompareExperimentalRecords {
 			sourcesAll.add(new Source("ECOTOX_2026_03_12", propertyName));
 			sourcesAll.add(new Source("Burkhard", propertyName));
 
-			sourcesAll.add(new Source("QSAR_Toolbox","Bioconcentration and logKow NITE v.4.8.2"));
-			sourcesAll.add(new Source("QSAR_Toolbox","bioaccumulation canada v.4.8.2"));
-			sourcesAll.add(new Source("QSAR_Toolbox","bioaccumulation fish CEFIC LRI v.4.8.2"));
+			sourcesAll.add(new Source("QSAR_Toolbox","Bioconcentration and logKow NITE v.4.9"));
+			sourcesAll.add(new Source("QSAR_Toolbox","bioaccumulation canada v.4.9"));
+			sourcesAll.add(new Source("QSAR_Toolbox","bioaccumulation fish CEFIC LRI v.4.9"));
 			// TODO: Finish work on ECHA REACH data and add back in
-			// sourcesAll.add(new Source("QSAR_Toolbox","BCFBAF ECHA REACH v.4.8.2"));
+			sourcesAll.add(new Source("QSAR_Toolbox","BCFBAF ECHA REACH v.4.9"));
 
 			ExperimentalRecords recs=rm.getAllExperimentalRecords(sourcesAll,propertyName);
 			TreeSet<String>hsParams=new TreeSet<>();
@@ -2916,7 +2916,7 @@ public class CompareExperimentalRecords {
 //		sourcesAll.add(new Source("QSAR_Toolbox","bioaccumulation fish CEFIC LRI v.4.9"));
 //		sourcesAll.add(new Source("QSAR_Toolbox", "REACH Bioaccumulation database (normalized) v.4.9"));
 
-		 c.c.compareBCF();
+		//  c.c.compareBCF();
 		// c.c.compareMultipleBCF();
 		// c.c.compareBcf1vsAll();
 		// c.c.compareBcfWetDryWithinSource();
@@ -2963,10 +2963,10 @@ public class CompareExperimentalRecords {
 		// 	ExperimentalConstants.expParamExposureType
 		// );
 
-		// List<String> parameterNames = List.of(ExperimentalConstants.expParamGuideline);
+		List<String> parameterNames = List.of(ExperimentalConstants.expParamGuideline);
 		// List<String> parameterNames = List.of(ExperimentalConstants.expParamTissueType);
 //		List<String> parameterNames = List.of(ExperimentalConstants.expParamMediaType);
-		// c.c.compareUniqueParameterValues(propertyName, parameterNames);
+		c.c.compareUniqueParameterValues(propertyName, parameterNames);
 //		c.c.compareUniqueParameterValues(propertyName, parameterNames, sourcesAll);
 
 		// c.c.compareBcfQsarToolboxOldNewIndividual(null, null, null);
