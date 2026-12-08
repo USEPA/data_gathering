@@ -2,10 +2,12 @@ package gov.epa.exp_data_gathering.parse.QSAR_ToolBox2;
 
 import java.text.DecimalFormat;
 
+import gov.epa.QSAR.utilities.JsonUtilities;
 import gov.epa.api.ExperimentalConstants;
 import gov.epa.exp_data_gathering.parse.BiodegradationPropertyValues;
 import gov.epa.exp_data_gathering.parse.EstimateParser.Estimate;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
+import gov.epa.exp_data_gathering.parse.ParameterValue;
 
 public class BiodegQSARMapper implements QSARRecordMapper {
 	
@@ -18,30 +20,38 @@ public class BiodegQSARMapper implements QSARRecordMapper {
 	@Override
 	public ExperimentalRecord map(RecordQSAR_ToolBox2 row) {
 		ExperimentalRecord er = row.createBaseRecord();
-
-		row.setSourceInformation(er);
-		row.setIdentifiers(er);
-
+		
 		er.property_name = pqt.propertyName;
 		er.source_name = pqt.sourceName;
 		row.lastUpdated = pqt.fileDate;
 
-		if (row.Details_on_results != null && row.Details_on_results.toLowerCase().contains("biowin")) {
-			er.keep = false;
-			er.updateReason("possible BIOWIN estimation");
+		if (row.Details_on_results != null) {
+			er.experimental_parameters.put("Biodegradation records", row.Details_on_results);
+			if(row.Details_on_results.toLowerCase().contains("biowin")) {
+				er.keep = false;
+				er.updateReason("possible BIOWIN estimation");
+			}
 		}
 
 		if (row.Reliability != null) {
 			er.experimental_parameters.put("Reliability", row.Reliability);
 		}
 
+//		System.out.println(row.GLP_compliance+"\t"+RecordQSAR_ToolBox2.omitBasedOnGLPCompliance);
+		
 		if (row.GLP_compliance != null) {
-			er.experimental_parameters.put("Test guideline compliance", row.GLP_compliance);
+			er.experimental_parameters.put(ExperimentalConstants.expParamGuidelineCompliance, row.GLP_compliance);
+
 			if (RecordQSAR_ToolBox2.omitBasedOnGLPCompliance && !row.GLP_compliance.startsWith("yes")) {
 				er.keep = false;
 				er.updateReason("GLP compliance = " + row.GLP_compliance);
 			}
 		}
+		
+		if(row.Qualifier_of_guideline!=null) {
+			er.experimental_parameters.put(ExperimentalConstants.expParamGuidelineQualifier, row.Qualifier_of_guideline);
+		}
+		
 
 		if (row.GLP_compliance == null && RecordQSAR_ToolBox2.omitBasedOnGLPCompliance) {
 			er.keep = false;
@@ -69,33 +79,48 @@ public class BiodegQSARMapper implements QSARRecordMapper {
 		}
 
 		er.property_value_units_original = ExperimentalConstants.str_dimensionless;
-		row.setPropertyValues(er, false);
+//		row.setPropertyValues(er, false);
 
-		if (er.measurement_method == null) {
+		if (row.Endpoint != null) {
+//			System.out.println(row.Endpoint+"\t"+row.Endpoint_other);
+			
+			String measurement_method = row.Endpoint;
+			if (row.Endpoint.equals("Other Endpoint")) {
+				measurement_method = row.Endpoint_other;
+			}
+			er.experimental_parameters.put(ExperimentalConstants.expParamMeasurementMethod, measurement_method);
+//			System.out.println(row.Endpoint+"\t"+row.Endpoint_other);
+
+		}
+		
+		ParameterValue pvDuration = row.setObservationDuration(er);
+		
+		if(pvDuration!=null && pvDuration.value_point_estimate==null) {
+			System.out.println(JsonUtilities.gsonPretty.toJson(pvDuration));
+		}
+		
+		
+		if (!er.experimental_parameters.containsKey(ExperimentalConstants.expParamMeasurementMethod)) {
 			er.keep = false;
 			er.updateReason("measurement method is missing");
 		}
 
-		Double duration = getDuration(row);
-		if (duration == null) {
+		
+		if (pvDuration == null) {
 			er.keep = false;
 			er.updateReason("Duration is unavailable");
-		} else if (row.Duration_Unit == null) {
+		} else if (pvDuration.unit == null) {
 			er.keep = false;
 			er.updateReason("Duration_Unit is null");
 		}
 
 		DecimalFormat df = new DecimalFormat("0.#");
-		if (duration != null && er.property_value_string != null) {
-			er.property_value_string += " in " + df.format(duration) + " days";
-		}
-
-		if (er.property_value_string != null) {
-			er.property_value_string = er.property_value_string.replace("Dimensionless", "% degradation");
-		}
-
-		normalizeBiodegParameters(er);
-
+		
+	
+//		System.out.println("Before normalize:"+JsonUtilities.gsonPretty.toJson(er.experimental_parameters));
+//		normalizeBiodegParameters(er);
+//		System.out.println("After normalize:"+JsonUtilities.gsonPretty.toJson(er.experimental_parameters)+"\n");
+		
 		if (row.Test_guideline != null) {
 			applyGuidelineFilter(row, er, pqt);
 		} else {
@@ -119,12 +144,25 @@ public class BiodegQSARMapper implements QSARRecordMapper {
 			er.reason = "Units = " + row.Value_Unit;
 		}
 
-		if (er.keep) {
-			Estimate estimate = getDegradationEstimate(row);
-			BiodegradationPropertyValues.setPropertyValues(er, estimate, duration, row.Interpretation_of_results);
+		Estimate estimate = getDegradationEstimate(row);
+		
+		if(pvDuration==null || pvDuration.value_point_estimate==null) {
+			er.keep=false;
+			er.updateReason("point estimate for duration is unavailable");
+			
+		} else {
+			BiodegradationPropertyValues.setPropertyValues(er, estimate, pvDuration.value_point_estimate, row.Interpretation_of_results);
 		}
+		
+		er.parameter_values.add(estimate.toParameterValue());
+		
+		
+//		if (er.keep) {
+//			Estimate estimate = getDegradationEstimate(row);
+//			BiodegradationPropertyValues.setPropertyValues(er, estimate, duration, row.Interpretation_of_results);
+//		}
 
-		er.measurement_method = null;
+//		er.measurement_method = null;
 		return er;
 	}
 
@@ -154,16 +192,19 @@ public class BiodegQSARMapper implements QSARRecordMapper {
 			er.keep = false;
 			er.updateReason("wrong guideline");
 		} else if (pqt.outputTestGuideline != null) {
-			BiodegradationPropertyValues.methods.add(er.measurement_method);
+			
+			String measurement_method=er.getMeasurementMethod();
+			
+			BiodegradationPropertyValues.methods.add(measurement_method);
 
 			if (pqt.outputTestGuideline.equals(ExperimentalConstants.str301F)
-					&& !BiodegradationPropertyValues.OECD301Classifier.isValidFor301F(er.measurement_method)) {
+					&& !BiodegradationPropertyValues.OECD301Classifier.isValidFor301F(measurement_method)) {
 				er.keep = false;
-				er.updateReason(er.measurement_method + " is not valid for " + pqt.outputTestGuideline);
+				er.updateReason(measurement_method + " is not valid for " + pqt.outputTestGuideline);
 			} else if (pqt.outputTestGuideline.equals(ExperimentalConstants.str301C)
-					&& !BiodegradationPropertyValues.OECD301Classifier.isValidFor301C(er.measurement_method)) {
+					&& !BiodegradationPropertyValues.OECD301Classifier.isValidFor301C(measurement_method)) {
 				er.keep = false;
-				er.updateReason(er.measurement_method + " is not valid for " + pqt.outputTestGuideline);
+				er.updateReason(measurement_method + " is not valid for " + pqt.outputTestGuideline);
 			}
 		}
 	}
@@ -203,29 +244,29 @@ public class BiodegQSARMapper implements QSARRecordMapper {
 		return estimate;
 	}
 
-	Double getDuration(RecordQSAR_ToolBox2 row) {
-		Double duration = null;
-
-		if (row.Duration_MeanValue != null) {
-			duration = Double.parseDouble(row.Duration_MeanValue);
-		}
-
-		if (row.Duration_Unit == null) {
-			return null;
-		} else if (row.Duration_Unit.equals("d")) {
-		} else if (row.Duration_Unit.equals("min")) {
-			if (duration != null) duration /= (24.0 * 60);
-		} else if (row.Duration_Unit.equals("h")) {
-			if (duration != null) duration /= 24.0;
-		} else if (row.Duration_Unit.equals("wk")) {
-			if (duration != null) duration *= 7.0;
-		} else if (row.Duration_Unit.equals("mo")) {
-			if (duration != null) duration *= 30;
-		} else {
-			System.out.println("Bad duration units:" + row.Duration_Unit);
-		}
-		return duration;
-	}
+//	Double getDuration(RecordQSAR_ToolBox2 row) {
+//		Double duration = null;
+//
+//		if (row.Duration_MeanValue != null) {
+//			duration = Double.parseDouble(row.Duration_MeanValue);
+//		}
+//
+//		if (row.Duration_Unit == null) {
+//			return null;
+//		} else if (row.Duration_Unit.equals("d")) {
+//		} else if (row.Duration_Unit.equals("min")) {
+//			if (duration != null) duration /= (24.0 * 60);
+//		} else if (row.Duration_Unit.equals("h")) {
+//			if (duration != null) duration /= 24.0;
+//		} else if (row.Duration_Unit.equals("wk")) {
+//			if (duration != null) duration *= 7.0;
+//		} else if (row.Duration_Unit.equals("mo")) {
+//			if (duration != null) duration *= 30;
+//		} else {
+//			System.out.println("Bad duration units:" + row.Duration_Unit);
+//		}
+//		return duration;
+//	}
 
 	public static class ResultBinaryScore {
 		public Integer score;

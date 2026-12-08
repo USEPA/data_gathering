@@ -9,6 +9,8 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import gov.epa.api.ExperimentalConstants;
+
 public class EstimateParser {
 
     public static class Estimate {
@@ -20,6 +22,34 @@ public class EstimateParser {
         public String toString() {
             return "Estimate{min=" + min + ", max=" + max + ", point=" + point + '}';
         }
+        
+        public String toString2() {
+        	
+        	if(min!=null && max!=null) {
+        		return min+" - "+max;
+        	} else if (min!=null) {
+        		return "> "+min;
+        	} else if (max!=null) {
+        		return "< "+max;        		
+        	} else if (point!=null) {
+        		return point+"";
+        	} else {
+        		return "";
+        	}
+        }
+        
+        public ParameterValue toParameterValue() {
+        	ParameterValue pv=new ParameterValue();
+        	pv.value_min=min;
+        	pv.value_max=max;
+        	pv.value_point_estimate=point;
+        	pv.parameter.name = ExperimentalConstants.expParamPercentBiodegradation;
+    		pv.unit.name = "DIMENSIONLESS";
+    		pv.unit.abbreviation = "Dimensionless";
+        	return pv;
+        }
+        
+
     }
 
     // Patterns

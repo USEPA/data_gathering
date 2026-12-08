@@ -103,24 +103,23 @@ public class RecordRIFM_2026_08_12 {
 		
 //		System.out.println(er.chemical_name+"\t"+er.casrn);
 		
-
 		Estimate estimate = new Estimate();
+		estimate.point=Double.parseDouble(Test_chemical_deg_at_28d_by_BOD_or_ThOD);	
+		
+		setParameters(er, estimate);
 		
 		er.property_name=ParseRIFM_2026_08_12.property;
 		
-		if(ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strRBIODEG) || ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strPercentageBiodegradation)) {
-		
-			estimate.point=Double.parseDouble(Test_chemical_deg_at_28d_by_BOD_or_ThOD);	
+		if(ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strRBIODEG) || ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strPercentBiodegradation)) {
 
 			Double duration=28.0;
 			String outputMode=null;
 			if(ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strRBIODEG)) {
 				outputMode=ExperimentalConstants.str_binary;
-			} else if (ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strPercentageBiodegradation)) {
+			} else if (ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strPercentBiodegradation)) {
 				outputMode=ExperimentalConstants.str_continuous;
 			}
-			BiodegradationPropertyValues.setPropertyValues(er, estimate, duration, null);			
-			
+			BiodegradationPropertyValues.setPropertyValues(er, estimate, duration, null);
 			
 		} else if(ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strRBIODEG_10_day)) {
 			
@@ -132,6 +131,7 @@ public class RecordRIFM_2026_08_12 {
 			er.property_value_units_original = ExperimentalConstants.str_binary;
 			er.property_value_units_final=ExperimentalConstants.str_binary;
 			er.property_value_point_estimate_final=er.property_value_point_estimate_original;
+			er.property_value_string="Pass_w_in_10d_window="+Pass_w_in_10d_window;
 		
 		} else if(ParseRIFM_2026_08_12.property.equals(ExperimentalConstants.strRBIODEG_multiclass)) {
 
@@ -177,12 +177,12 @@ public class RecordRIFM_2026_08_12 {
 
 		}
 		
-		setParameters(er);
+		
 		
 		return er;
 	}
 	
-	private void setParameters(ExperimentalRecord er) {
+	private void setParameters(ExperimentalRecord er,Estimate estimate) {
 		
 		er.experimental_parameters=new Hashtable<>();
 		er.parameter_values=new ArrayList<>();
@@ -226,11 +226,10 @@ public class RecordRIFM_2026_08_12 {
 		addMeasurementMethod(er);
 		addReliability(er);
 		addInoculumSource(er);
+		addPass10day(er);	
 		
-		if(!er.property_name.equals(ExperimentalConstants.strRBIODEG_10_day)) {
-			addPass10day(er);	
-		}
-		
+		er.parameter_values.add(estimate.toParameterValue());
+
 		
 	}
 
@@ -302,7 +301,12 @@ public class RecordRIFM_2026_08_12 {
 	}
 
 	private void addMeasurementMethod(ExperimentalRecord er) {
+		
 		if(Method_used_to_measure_the_respective_deg_at_28d!=null) {
+			
+			if(!Method_used_to_measure_the_respective_deg_at_28d.contains("%")) {
+				Method_used_to_measure_the_respective_deg_at_28d = "% " + Method_used_to_measure_the_respective_deg_at_28d;
+			}
 			er.experimental_parameters.put("Measurement method", Method_used_to_measure_the_respective_deg_at_28d);
 		}
 	}
