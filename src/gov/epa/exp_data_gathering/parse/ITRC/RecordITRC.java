@@ -1062,6 +1062,10 @@ public class RecordITRC {
 			er.property_value_units_original = ExperimentalConstants.str_L_KG;
 			er.property_value_units_final = ExperimentalConstants.str_L_KG;
 
+			if (er.property_value_string != null && er.property_value_units_original != null) {
+				er.property_value_string += " " + er.property_value_units_original;
+			}
+
 
 		} catch (NumberFormatException e) {
 			// If numeric parsing fails, keep string representation
