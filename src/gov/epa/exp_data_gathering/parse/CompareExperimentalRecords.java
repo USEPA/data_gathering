@@ -3204,15 +3204,15 @@ public class CompareExperimentalRecords {
 		// c.c.compareBcfOnParamWithinSourceFuzzy(filterParameters, filterValues1, filterValues2);
 		// c.c.compareBcfOnParamAllSourcesFuzzy(filterParameters, filterValues1, filterValues2);
 		
-		List<String> parameterNames = List.of(ExperimentalConstants.expParamWetDry,
-				ExperimentalConstants.expParamGuideline, ExperimentalConstants.expParamMediaType,
-				ExperimentalConstants.expParamTestLocation, ExperimentalConstants.expParamWetDry,
-				ExperimentalConstants.expParamWaterConcentration, ExperimentalConstants.expParamLipidPercent,
-				ExperimentalConstants.expParamSpeciesSupercategory, ExperimentalConstants.expParamMeasurementMethod,
-				ExperimentalConstants.expParamObservationDuration, ExperimentalConstants.expParamTissueType,
-				ExperimentalConstants.expParamTemperature, ExperimentalConstants.expParamExposureType);
+		// List<String> parameterNames = List.of(ExperimentalConstants.expParamWetDry,
+		// 		ExperimentalConstants.expParamGuideline, ExperimentalConstants.expParamMediaType,
+		// 		ExperimentalConstants.expParamTestLocation, ExperimentalConstants.expParamWetDry,
+		// 		ExperimentalConstants.expParamWaterConcentration, ExperimentalConstants.expParamLipidPercent,
+		// 		ExperimentalConstants.expParamSpeciesSupercategory, ExperimentalConstants.expParamMeasurementMethod,
+		// 		ExperimentalConstants.expParamObservationDuration, ExperimentalConstants.expParamTissueType,
+		// 		ExperimentalConstants.expParamTemperature, ExperimentalConstants.expParamExposureType);
 		 
-
+		
 		List<String> parameterNames = List.of(ExperimentalConstants.expParamGuideline);
 		// List<String> parameterNames = List.of(ExperimentalConstants.expParamTissueType);
 //		List<String> parameterNames = List.of(ExperimentalConstants.expParamMediaType);
