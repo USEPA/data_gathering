@@ -1,16 +1,16 @@
+/**
+ * 
+ */
 package gov.epa.exp_data_gathering.parse.Burkhard;
 
-import java.io.File;
 import java.io.FileReader;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Vector;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 
@@ -18,129 +18,118 @@ import gov.epa.QSAR.utilities.JsonUtilities;
 import gov.epa.api.ExperimentalConstants;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecords;
-import gov.epa.exp_data_gathering.parse.JSONUtilities;
+import gov.epa.exp_data_gathering.parse.Parse;
 import gov.epa.exp_data_gathering.parse.Burkhard.RecordBurkhard.Species;
 
-public class ParseBurkhard  {
-
-
-	Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-
-	public void getBCF_ExperimentalRecords(String propertyName) {
-
-		String source=RecordBurkhard.sourceName;
-		boolean createOriginalRecords=true;
-
-//		boolean limitToStandardTestSpecies=false;
-//		if(propertyName.toLowerCase().contains("standard")) {
-//			limitToStandardTestSpecies=true;
-//		}
-
-		String jsonPath = "data/experimental/"+source+File.separator+source+" "+ExperimentalConstants.strBCF+" original records.json";
-		List<RecordBurkhard>recordsOriginal=null;
-		
-		if (createOriginalRecords) {
+/**
+* @author TMARTI02
+* 
+* This version extends Parse class
+* 
+*/
+/**
+ * 
+ */
+public class ParseBurkhard extends Parse {
+	
+	String propertyName=null;
+	
+	public ParseBurkhard(String propertyName) {
+		this.propertyName=propertyName;
+		sourceName = RecordBurkhard.sourceName; // TODO Consider creating ExperimentalConstants.strSourceQSAR_ToolBox instead.
+		this.init(propertyName);
+	}
+	
+	
+	@Override
+	protected void createOriginalRecords() {
+		if(generateOriginalJSONRecords) {
+			
 			Vector<JsonObject> records = RecordBurkhard.parseBurkhardRecordsFromExcel();
-			for (int i=0;i<records.size();i++) {
-				JsonObject jo=records.get(i);
-				if(jo.get("Chemical").getAsString().isEmpty()) records.remove(i--);
-			}
-			int howManyOriginalRecordsFiles = JSONUtilities.batchAndWriteJSON(records,jsonPath);
-			recordsOriginal=new ArrayList<>();
-			for(JsonObject record:records) {
-				String json=gson.toJson(record);
-				RecordBurkhard rb=gson.fromJson(json, RecordBurkhard.class);
-				recordsOriginal.add(rb);
-			}
-//			System.out.println(records.size());
-		} else {
-			try {
-				RecordBurkhard[]records2 = gson.fromJson(new FileReader(jsonPath), RecordBurkhard[].class);
-				recordsOriginal=Arrays.asList(records2);
-//				System.out.println(recordsOriginal.size());
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+			
+			System.out.println(records.size());
+			
+			if(records!=null) 
+				writeOriginalRecordsToFile(records);
 		}
+	}
 
+	
+	
+	@Override
+	protected ExperimentalRecords goThroughOriginalRecords() {
 		ExperimentalRecords experimentalRecords=new ExperimentalRecords();
-		//		Hashtable<String, Double> htMWfromDTXSID = getMolWeightHashtable();//usi
+
+		
 		try {
+
 			Type type = new TypeToken<Hashtable<String, List<RecordBurkhard.Species>>>(){}.getType();
-			Hashtable<String, List<Species>>htSpecies=JsonUtilities.gsonPretty.fromJson(new FileReader("data\\experimental\\Arnot 2006\\htSuperCategory.json"), type);
 
+			List<RecordBurkhard>tempRecords=getOriginalRecordsFromJsonFiles(jsonFolder,
+					RecordBurkhard[].class, StandardCharsets.UTF_8.name());
 
-			int counter=0;
-			if(propertyName.toLowerCase().contains("bioconcentration")) {
-				for (RecordBurkhard rb:recordsOriginal) {
+			Charset ansi=java.nio.charset.Charset.forName("windows-1252");
+			FileReader fr=new FileReader("data\\experimental\\Arnot 2006\\htSuperCategory.json", ansi);
+			Hashtable<String, List<Species>>htSpecies=JsonUtilities.gsonPretty.fromJson(fr, type);
 
-					counter++;
+			
+			for (RecordBurkhard rb:tempRecords) {
+				
+				if(propertyName.toLowerCase().contains("bioconcentration")) {
 
 					ExperimentalRecord erKinetic=rb.toExperimentalRecordBCF_Kinetic(propertyName, htSpecies);
 					if(erKinetic!=null)	experimentalRecords.add(erKinetic);
-
+					
 					ExperimentalRecord erSS=rb.toExperimentalRecordBCF_SS(propertyName, htSpecies);
 					if(erSS!=null)	experimentalRecords.add(erSS);
 
-				}
-			} else if(propertyName.toLowerCase().contains("bioaccumulation")) {
-				for (RecordBurkhard rb:recordsOriginal) {
 
-					counter++;
-					
+				} else if(propertyName.toLowerCase().contains("bioaccumulation")) {
 					ExperimentalRecord er=rb.toExperimentalRecordBAF(propertyName, htSpecies);
 					if(er!=null) experimentalRecords.add(er);
 				}
+
 			}
-
-
+			
 			Hashtable<String, ExperimentalRecords> htER = experimentalRecords.createExpRecordHashtableBySID(ExperimentalConstants.str_L_KG);
 			ExperimentalRecords.calculateAvgStdDevOverAllChemicals(htER, true);
-		
-			Hashtable<String,Double>htMedian=ExperimentalRecords.calculateMedian(htER, true);
-		
-			System.out.println("property="+propertyName);
-			System.out.println("originalRecords.size()="+recordsOriginal.size());
-			System.out.println("experimentalRecords.size()="+experimentalRecords.size());
-			//		
 
-			//Writer experimental records to Json file:
-			String mainFolder = "Data" + File.separator + "Experimental" + File.separator + source;
-			mainFolder+=File.separator+propertyName;
-			new File(mainFolder).mkdirs();
-		
-			String fileNameJsonExperimentalRecords = source+" Experimental Records.json";
-			String fileNameJsonExperimentalRecordsBad = source+" Experimental Records-Bad.json";
-			experimentalRecords.toExcel_File_Split(mainFolder+File.separator+fileNameJsonExperimentalRecords.replace("json", "xlsx"),100000);
-		
-			ExperimentalRecords experimentalRecordsBad = experimentalRecords.dumpBadRecords();
-
-			JSONUtilities.batchAndWriteJSON(new Vector<ExperimentalRecord>(experimentalRecords),mainFolder+File.separator+fileNameJsonExperimentalRecords);
-			JSONUtilities.batchAndWriteJSON(new Vector<ExperimentalRecord>(experimentalRecordsBad),mainFolder+File.separator+fileNameJsonExperimentalRecordsBad);
-
-			System.out.println("");
 			
+//			System.out.println("Other endpoints="+JsonUtilities.gsonPretty.toJson(RecordEChemPortal.endpoints));
+
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}
-
+		
+		return experimentalRecords;
 	}
+	
+	
 
-
-
+	/**
+	 * @param args
+	 */
 	public static void main(String[] args) {
-		ParseBurkhard p = new ParseBurkhard();
-		//		p.generateOriginalJSONRecords=false;
-		//		p.createFiles();
-//
-		p.getBCF_ExperimentalRecords(ExperimentalConstants.strBCF);
-		p.getBCF_ExperimentalRecords(ExperimentalConstants.strFishBCF);
-		p.getBCF_ExperimentalRecords(ExperimentalConstants.strFishBCFWholeBody);
-		p.getBCF_ExperimentalRecords(ExperimentalConstants.strBAF);
-		p.getBCF_ExperimentalRecords(ExperimentalConstants.strFishBAF);
-		p.getBCF_ExperimentalRecords(ExperimentalConstants.strFishBAFWholeBody);
+
+		ParseBurkhard p = new ParseBurkhard(ExperimentalConstants.strBCF);
 		
+		p.generateOriginalJSONRecords=true;
+		p.removeDuplicates=false;
+		p.writeJsonExperimentalRecordsFile=true;
+		p.writeExcelExperimentalRecordsFile=true;
+		p.writeExcelFileByProperty=true;		
+		p.writeCheckingExcelFile=false;//creates random sample spreadsheet
+		p.createFiles();
 		
+		p = new ParseBurkhard(ExperimentalConstants.strBAF);
+		p.generateOriginalJSONRecords=false;
+		p.removeDuplicates=false;
+		p.writeJsonExperimentalRecordsFile=true;
+		p.writeExcelExperimentalRecordsFile=true;
+		p.writeExcelFileByProperty=true;		
+		p.writeCheckingExcelFile=false;//creates random sample spreadsheet
+		p.createFiles();
+
 	}
 
 }

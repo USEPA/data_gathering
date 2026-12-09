@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 import gov.epa.api.ExperimentalConstants;
 import gov.epa.exp_data_gathering.parse.Arnot2006.ParseArnot2006;
-import gov.epa.exp_data_gathering.parse.Burkhard.ParseBurkhard2;
+import gov.epa.exp_data_gathering.parse.Burkhard.ParseBurkhard;
 import gov.epa.exp_data_gathering.parse.ECOTOX.ParseEcotox;
 import gov.epa.exp_data_gathering.parse.ITRC.ParseITRC;
 import gov.epa.exp_data_gathering.parse.QSAR_ToolBox.ParseQSAR_ToolBox;
@@ -83,7 +83,7 @@ public class BCFUtilities {
 	}
 
 	private void createBurkhardFiles(boolean generateOriginalRecords, String propertyName) {
-		ParseBurkhard2 p = new ParseBurkhard2(propertyName);
+		ParseBurkhard p = new ParseBurkhard(propertyName);
 		p.generateOriginalJSONRecords = generateOriginalRecords;
 		p.removeDuplicates = false;
 		p.writeJsonExperimentalRecordsFile = true;
