@@ -1318,6 +1318,11 @@ public class RecordEcotox {
 			}
 
 			String normalizedGuideline = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(guideline);
+
+			if (normalizedGuideline != null && ExperimentalConstants.guidelineHashMap.containsKey(normalizedGuideline)) {
+				normalizedGuideline = ExperimentalConstants.guidelineHashMap.get(normalizedGuideline);
+			}
+
 			if (normalizedGuideline != null && !normalizedGuideline.isEmpty()) {
 				er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, normalizedGuideline);
 			}

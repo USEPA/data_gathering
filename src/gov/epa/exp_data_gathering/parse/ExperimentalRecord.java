@@ -25,7 +25,6 @@ public class ExperimentalRecord {
 	public String synonyms;//	Pipe deliminated synonyms (only if provided in the reference)
 	public String smiles;//Simplified Molecular Input Line Entry System for molecular structure (only if provided in the reference)
 	public String formula;
-	public String ec_number;
 	
 	public Double molecular_weight;//for convenience (not stored in db)
 	
@@ -693,4 +692,3 @@ public class ExperimentalRecord {
 //		return values;
 //	}
 }
-

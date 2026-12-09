@@ -8,17 +8,12 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.Vector;
@@ -32,17 +27,14 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
-import gov.epa.QSAR.utilities.JsonUtilities;
 import gov.epa.api.ExperimentalConstants;
 import gov.epa.exp_data_gathering.parse.BCFUtilities;
 import gov.epa.exp_data_gathering.parse.ChemicalNameFixer;
 import gov.epa.exp_data_gathering.parse.ExcelSourceReader;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
-import gov.epa.exp_data_gathering.parse.LiteratureSource;
 import gov.epa.exp_data_gathering.parse.ParameterValue;
 import gov.epa.exp_data_gathering.parse.Parse;
 import gov.epa.exp_data_gathering.parse.ParseUtilities;
-import gov.epa.exp_data_gathering.parse.PublicSource;
 import gov.epa.exp_data_gathering.parse.TextUtilities;
 import gov.epa.exp_data_gathering.parse.UnitConverter;
 import gov.epa.exp_data_gathering.parse.QSAR_ToolBox2.EchaExcelReader.EchaChemical;
@@ -769,6 +761,11 @@ public class RecordQSAR_ToolBox2 {
 
 		if (strGuidelinesQualifiers != null && strGuidelinesQualifiers.length() > 0) {
 			String guideline = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(strGuidelinesQualifiers);
+
+			if (guideline != null && ExperimentalConstants.guidelineHashMap.containsKey(guideline)) {
+				guideline = ExperimentalConstants.guidelineHashMap.get(guideline);
+			}
+
 			if (guideline != null && guideline.length() > 0) {
 				er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, guideline);
 			}
@@ -1124,7 +1121,7 @@ public class RecordQSAR_ToolBox2 {
 				}
 			} else {
 				temperatureMean = Temperature_MeanValue;
-				er.updateNote("°C assumed for temperature");
+				er.updateNote("ï¿½C assumed for temperature");
 			}
 
 			if (temperatureMean != null && !temperatureMean.isEmpty()) {
@@ -1152,7 +1149,7 @@ public class RecordQSAR_ToolBox2 {
 			if (pv.value_point_estimate != null) {
 				er.parameter_values.add(pv);
 			}
-			er.updateNote("°C assumed for temperature");
+			er.updateNote("ï¿½C assumed for temperature");
 		}
 	}
 

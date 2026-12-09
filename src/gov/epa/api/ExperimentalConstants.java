@@ -480,7 +480,7 @@ public class ExperimentalConstants {
 		Map.entry("US EPA OTS 797.1520 (Fish Bioconcentration Test-Rainbow Trout)", "US EPA OTS 797.1520"),
 		Map.entry("USEPA and OECD methods", "US EPA/OECD (unspecified)"),
 		Map.entry("USEPA and OECD methods- OECD TEST NO. 305 (2012),US EPA EPA 712-C-16-003 (2016)", guidelineOecd305),
-		Map.entry("USEPA and Other Methods- US EPA (2002) EPA/600/R-01/067; ANKLEY, G.T., JENSEN, K.M., KAHL, M.D., KORTE, J.J., MAKYNEN, E.A. 2001. DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290", "guidelineAnkley"),
+		Map.entry("USEPA and Other Methods- US EPA (2002) EPA/600/R-01/067; ANKLEY, G.T., JENSEN, K.M., KAHL, M.D., KORTE, J.J., MAKYNEN, E.A. 2001. DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290", guidelineAnkley),
 		Map.entry("USEPA and STDMETH methods", "US EPA/STDMETH (unspecified)")
 	);
 
