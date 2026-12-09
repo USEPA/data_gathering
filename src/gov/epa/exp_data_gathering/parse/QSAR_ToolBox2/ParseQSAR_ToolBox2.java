@@ -160,7 +160,7 @@ public class ParseQSAR_ToolBox2 extends Parse {
 				src = "NITE";
 			}
 
-			if (ExperimentalConstants.strPercentageBiodegradation.equalsIgnoreCase(propertyName)) {
+			if (ExperimentalConstants.strPercentBiodegradation.equalsIgnoreCase(propertyName)) {
 				init("Percent Biodegradation " + outputGuideline + " " + src + " " + fileDate);
 			} else if (ExperimentalConstants.strRBIODEG.equalsIgnoreCase(propertyName)) {
 				init("RBiodeg " + outputGuideline + " " + src + " " + fileDate);
@@ -469,8 +469,8 @@ public class ParseQSAR_ToolBox2 extends Parse {
 
 	}
 	public static void main(String[] args) {
-//		runBCF();
-		runBiodegWaterScreening();
+		runBCF();
+		// runBiodegWaterScreening();
 //		runKoc();
 //		run96hrAcuteFishTox();
 //		runPhyschem();
