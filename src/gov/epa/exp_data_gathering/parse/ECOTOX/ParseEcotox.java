@@ -5,7 +5,9 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
+import gov.epa.QSAR.utilities.JsonUtilities;
 import gov.epa.api.ExperimentalConstants;
+import gov.epa.exp_data_gathering.parse.BCFUtilities;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecords;
 import gov.epa.exp_data_gathering.parse.JSONUtilities;
@@ -757,7 +759,10 @@ public class ParseEcotox extends Parse {
 							Folder.getName().equalsIgnoreCase("BCFD") ||
 							Folder.getName().equals(ExperimentalConstants.strBAF)) {
 						ExperimentalRecord er=recordEcotox.toExperimentalRecordBCF(propertyName);
-						if(er!=null) recordsExperimental.add(er);
+						
+						if(er!=null) {
+							recordsExperimental.add(er);
+						}
 					} else if (propertyName.equals(ExperimentalConstants.strAcuteAquaticToxicity)){//Fish tox
 						addExperimentalRecordsAcuteFishTox(recordEcotox, recordsExperimental, includeConc2);
 					} else if (propertyName.equals(ExperimentalConstants.strChronicAquaticToxicity)){//Fish tox
@@ -840,7 +845,7 @@ public class ParseEcotox extends Parse {
 //		SetVars.setRainbowTrout();
 		
 		ParseEcotox p = new ParseEcotox();
-		p.generateOriginalJSONRecords=true;
+		p.generateOriginalJSONRecords=false;
 		p.removeDuplicates=false;//cant delete duplicates because experimental params might be different but still have same number value
 		p.writeJsonExperimentalRecordsFile=true;
 		p.writeExcelExperimentalRecordsFile=true;
@@ -880,7 +885,25 @@ public class ParseEcotox extends Parse {
 			p.propertyName=ExperimentalConstants.strBCF;
 			p.bcfEndpoint=propertyName.equals("BCFD") ? "BCFD" : "BCF";
 			p.createFiles();
+			
+			//Print here so that output isnt cluttered:
+//			System.out.println("********************************************\n");
+//			System.out.println("Bad response sites:"
+//					+ JsonUtilities.gsonPretty.toJson(BCFUtilities.ResponseSiteFormatter.badSites));
+//			System.out.println("Unhandled response sites:"
+//					+ JsonUtilities.gsonPretty.toJson(BCFUtilities.ResponseSiteFormatter.unhandledSites));
+//			System.out.println("Guideline mappings:"+ JsonUtilities.gsonPretty.toJson(RecordEcotox.guidelineMap));
+					
+	
 		}
+		
+//		System.out.println("Guideline mappings:"+ JsonUtilities.gsonPretty.toJson(RecordEcotox.guidelineMap));
+		System.out.println("\nGuideline mappings:");
+		for (String key:RecordEcotox.guidelineMap.keySet()) {
+//			System.out.println(key);
+			System.out.println(key+"\t"+RecordEcotox.guidelineMap.get(key));
+		}
+
 	}
 
 

@@ -3,6 +3,8 @@ package gov.epa.exp_data_gathering.parse;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,7 +28,7 @@ public class BCFUtilities {
 
 	public static boolean addLipidFraction = false;
 
-	
+
 	/**
 	 * Creates files for all BCF sources all at once:
 	 */
@@ -97,7 +99,7 @@ public class BCFUtilities {
 		ParseEcotox p = new ParseEcotox();
 		p.generateOriginalJSONRecords = generateOriginalRecords;
 		p.removeDuplicates = false;// cant delete duplicates because experimental params might be different but
-									// still have same number value
+		// still have same number value
 		p.writeJsonExperimentalRecordsFile = true;
 		p.writeExcelExperimentalRecordsFile = true;
 		p.writeExcelFileByProperty = true;
@@ -107,7 +109,7 @@ public class BCFUtilities {
 		p.createFiles();
 	}
 
-	
+
 	public static void setOpps8501730Parameters(ExperimentalRecord er) {
 		// OPPTS 850.1730: reasonable defaults only when not already specified
 
@@ -132,8 +134,8 @@ public class BCFUtilities {
 		// The guideline may normalize results, but this is not the same as the organism's actual lipid content.
 		// Leave unset unless explicitly provided by the record.
 	}
-	
-	
+
+
 	public static void setOecd305Parameters(ExperimentalRecord er) {
 		// Reasonable assumptions if guideline OECD 305 was followed
 		// Guideline is intended to use flow-through exposure (semi-static is
@@ -181,9 +183,9 @@ public class BCFUtilities {
 		}
 		// Guideline is recommended to use kinetic BCF values but allows calculating a steady-state bioconcentration factor (\(BCF_{SS}\)), provided that steady state is actually reached during the uptake phase.
 		//		if (er.experimental_parameters.get(ExperimentalConstants.expParamMeasurementMethod) == null) {
-//			er.experimental_parameters.put(ExperimentalConstants.expParamMeasurementMethod, "Kinetic");
-//			er.updateNote("Kinetic measurement method assumed based on OECD 305 guideline standards");
-//		}
+		//			er.experimental_parameters.put(ExperimentalConstants.expParamMeasurementMethod, "Kinetic");
+		//			er.updateNote("Kinetic measurement method assumed based on OECD 305 guideline standards");
+		//		}
 	}
 
 	public static Double parseTemperature(String tempStr, String unitStr) {
@@ -205,8 +207,151 @@ public class BCFUtilities {
 		}
 	}
 
+	
 	public class TestGuidelineFormatter {
 
+	 // -----------------------------------------------------------------------------
+	 // OECD normalization
+	 // Handles:
+	 //   - OECD 305
+	 //   - OECD 305 (1996)
+	 //   - OECD Guideline 305, 2012
+	 //   - OECD TEST GUIDELINE NO. 305, 2012
+	 //   - OECD Guideline 305C / 305-B / 305 I, etc.
+	 // -----------------------------------------------------------------------------
+	 
+
+	 // -----------------------------------------------------------------------------
+	 // OECD patterns
+	 // -----------------------------------------------------------------------------
+
+	
+
+	 
+	 // -----------------------------------------------------------------------------
+	 // Placeholders / low-information values
+	 // -----------------------------------------------------------------------------
+	 private static String placeholderLabel(String s) {
+	     String n = normalizeKey(s);
+
+	     if ("OTHER".equals(n) || "NO DATA".equals(n) || "NOT REPORTED".equals(n) || "NOT PROVIDED".equals(n)) {
+	         return "Other";
+	     }
+
+	     if (n.contains("GUIDELINE NOT REPORTED") || n.contains("NOT SPECIFIED") || "OECD (UNSPECIFIED)".equals(n)) {
+	         return "Other";
+	     }
+
+	     return null;
+	 }
+
+	 // -----------------------------------------------------------------------------
+	 // Helpers
+	 // -----------------------------------------------------------------------------
+	 private static String normalizeKey(String s) {
+	     return Normalizer.normalize(s, Normalizer.Form.NFKC)
+	             .trim()
+	             .toUpperCase(Locale.ROOT)
+	             .replace("’", "'")
+	             .replace("“", "\"")
+	             .replace("”", "\"")
+	             .replace("–", "-")
+	             .replace("—", "-")
+	             .replaceAll("\\s+", " ")
+	             .replaceAll("\\s*([,;:()\\[\\]])\\s*", "$1")
+	             .replaceAll("\\s*-\\s*", "-")
+	             .replaceAll("\\.+$", "");
+	 }
+
+	 
+
+	 private static String cleanGuidelineOECD(String guideline) {
+	     if (guideline == null) return null;
+
+	     String direct = ExperimentalConstants.guidelineHashMap.get(guideline);
+	     if (direct != null) return direct;
+
+	     String normalizedKey = normalizeKey(guideline);
+	     for (Map.Entry<String, String> e : ExperimentalConstants.guidelineHashMap.entrySet()) {
+	         if (normalizeKey(e.getKey()).equals(normalizedKey)) {
+	             return e.getValue();
+	         }
+	     }
+
+	     if (guideline.toLowerCase(Locale.ROOT).contains("oecd tg 305c")) {
+	         return ExperimentalConstants.GUIDELINE_OECD_305;
+	     }
+
+	     return guideline;
+	 }
+
+	 private static String preClean(String s) {
+	     s = Normalizer.normalize(s, Normalizer.Form.NFKC);
+	     s = s.replace("\u2013", "-").replace("\u2014", "-");
+	     s = s.replaceAll("[<>«»]", "");
+	     s = s.replaceAll("[“”\"‟\u2018\u2019]+", "");
+	     s = s.replaceAll("\\?+", "");
+	     s = s.replaceAll("\\s+", " ").trim();
+	     s = s.replaceAll("\\s+([\\-:,;])", "$1");
+	     s = s.replaceAll("([\\-:,;])\\s+", "$1 ");
+	     s = s.replaceAll("\\.+$", "");
+	     return s;
+	 }
+
+	 private static String fixSpelling(String s) {
+	     Map<String, String> fixes = new LinkedHashMap<>();
+	     fixes.put("\\bKanapokihatsu\\b", "Kanpokihatsu");
+	     fixes.put("\\bKanhogyo\\b", "Kanpogyo");
+	     fixes.put("\\bKanpogyou\\b", "Kanpogyo");
+	     fixes.put("\\bYokuhatsu\\b", "Yakuhatsu");
+	     fixes.put("\\bKiyoku\\b", "Kikyoku");
+	     fixes.put("\\bKiyo?ku\\b", "Kikyoku");
+	     fixes.put("\\bs\\s*tipulated\\b", "stipulated");
+	     fixes.put("\\bwohle\\b", "whole");
+	     fixes.put("\\bMollluscs\\b", "Molluscs");
+	     fixes.put("\\bREPDOCUTION\\b", "REPRODUCTION");
+	     fixes.put("Pestiefdes", "Pesticides");
+
+	     for (Map.Entry<String, String> e : fixes.entrySet()) {
+	         s = s.replaceAll(e.getKey(), e.getValue());
+	     }
+	     return s;
+	 }
+
+	 private static boolean looksLikePublication(String s) {
+	     boolean hasYear = Pattern.compile("\\b(19|20)\\d{2}\\b").matcher(s).find();
+	     boolean hasAuthors = Pattern.compile("(?i)[A-Z][a-z]+\\s*,\\s*[A-Z]\\.?" ).matcher(s).find()
+	             || s.contains("ET AL") || s.contains("et al");
+	     boolean hasJournalish = Pattern.compile("(?i)(Environ|Toxicol|Technol|Journal|Chem|Report)").matcher(s).find();
+	     return hasYear && (hasAuthors || hasJournalish);
+	 }
+
+	 private static String tidyCapitalization(String s) {
+	     if (s == null || s.isEmpty()) return s;
+
+	     if (looksLikePublication(s) && Character.isLowerCase(s.charAt(0))) {
+	         return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+	     }
+
+	     if (s.length() > 10 && s.equals(s.toUpperCase(Locale.ROOT))) {
+	         String lower = s.toLowerCase(Locale.ROOT);
+	         return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+	     } else if (s.length() > 6 && s.equals(s.toLowerCase(Locale.ROOT))) {
+	         return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+	     } else if (Character.isLowerCase(s.charAt(0))) {
+	         return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+	     }
+
+	     return s;
+	 }
+
+	 private static String cleanTitle(String t) {
+	     String s = t.replaceAll("\\s+", " ").trim();
+	     if (s.isEmpty()) return s;
+	     return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
+	 }
+
+	
 		// --- Public API ---
 		public static String normalizeTestGuideline(String raw) {
 			if (raw == null || raw.trim().isEmpty())
@@ -288,11 +433,14 @@ public class BCFUtilities {
 		}
 
 		// --- Patterns ---
-
+		 private static final Pattern OECD_GENERIC = Pattern.compile(
+		         "\\bOECD\\s*(?:GUIDELINE|TG|TEST|TEST GUIDELINE|GUIDELINES TEST NO\\.?|NO\\.?|NO)\\s*(\\d{3}[A-Z]?)\\b",
+		         Pattern.CASE_INSENSITIVE
+		 );
+		 
 		private static final Pattern OECD_305 = Pattern
 				.compile("(?i)\\bOECD\\s*Guideline\\s*305\\s*([A-E]|-?I{1,3})?\\b");
 
-		private static final Pattern OECD_GENERIC = Pattern.compile("(?i)\\bOECD\\s*Guideline\\s*(\\d{3}[A-E]?)\\b");
 
 		private static final Pattern EU_METHOD = Pattern
 				.compile("(?i)\\bEU\\s*Method\\s*C\\.?\\s*(\\d+)\\b(?:\\s*\\(([^)]+)\\))?");
@@ -322,82 +470,6 @@ public class BCFUtilities {
 
 		private static final Pattern JAPAN_LAW117 = Pattern.compile("(?i)\\bLaw\\s*No\\.?\\s*117\\b");
 
-		private static final Pattern PLACEHOLDER = Pattern.compile(
-				"(?i)\\b(as (?:below|mentioned below|per mentioned below)|refer(?:\\s+.*below)?|see 'version / remarks'|no data|other|nc)\\b");
-
-		private static final Pattern BARE_TOKEN = Pattern.compile("(?i)^(OPPTS|OECD|EPAOECD|EPAASTM|EPASTD)\\s*$");
-
-		// --- Helpers ---
-
-		private static String preClean(String s) {
-			s = Normalizer.normalize(s, Normalizer.Form.NFKC);
-			s = s.replace("\u2013", "-").replace("\u2014", "-");
-			s = s.replaceAll("[<>«»]", ""); // drop angle/chevron quotes
-			s = s.replaceAll("[“”\"‟\u2018\u2019]+", "");
-			s = s.replaceAll("\\?+", ""); // remove stray ? used as quotes
-			s = s.replaceAll("\\s+", " ").trim();
-			s = s.replaceAll("\\s+([\\-:,;])", "$1"); // no space before punctuation
-			s = s.replaceAll("([\\-:,;])\\s+", "$1 "); // single space after punctuation
-			s = s.replaceAll("\\.+$", ""); // trim trailing dots
-			return s;
-		}
-
-		private static String fixSpelling(String s) {
-			// Ordered replacements (longer before shorter to avoid oscillations)
-			Map<String, String> fixes = new LinkedHashMap<>();
-			fixes.put("\\bKanapokihatsu\\b", "Kanpokihatsu"); // 031121002 misspelling
-			fixes.put("\\bKanhogyo\\b", "Kanpogyo");
-			fixes.put("\\bKanpogyou\\b", "Kanpogyo");
-			fixes.put("\\bYokuhatsu\\b", "Yakuhatsu");
-			fixes.put("\\bKiyoku\\b", "Kikyoku");
-			fixes.put("\\bKiyo?ku\\b", "Kikyoku"); // safety
-			fixes.put("\\bs\\s*tipulated\\b", "stipulated");
-			fixes.put("\\bwohle\\b", "whole");
-			fixes.put("\\bMollluscs\\b", "Molluscs");
-			fixes.put("\\bREPDOCUTION\\b", "REPRODUCTION");
-			fixes.put("Pestiefdes", "Pesticides");
-
-			for (Map.Entry<String, String> e : fixes.entrySet()) {
-				s = s.replaceAll(e.getKey(), e.getValue());
-			}
-			return s;
-		}
-
-		private static String placeholderLabel(String s) {
-			if (s.equalsIgnoreCase("Not reported"))
-				return null;
-			if (PLACEHOLDER.matcher(s).find())
-				return null;
-
-			Matcher bare = BARE_TOKEN.matcher(s);
-			if (bare.find()) {
-				String token = bare.group(1).toUpperCase(Locale.ROOT);
-				if ("OPPTS".equals(token))
-					return "US EPA OPPTS (unspecified)";
-				if ("OECD".equals(token))
-					return "OECD Guideline (unspecified)";
-				// EPAOECD, EPAASTM, EPASTD (and similar mixed tokens) → collapse
-				return null;
-			}
-
-			// “OECD - OECD, 2012” style
-			if (s.matches("(?i)^OECD\\s*[-–]\\s*OECD,?\\s*\\d{4}.*")) {
-				return "OECD Guideline (unspecified)";
-			}
-			return null;
-		}
-
-		public static String cleanGuidelineOECD(String guideline) {
-			if (guideline == null)
-				return null;
-			if (ExperimentalConstants.guidelineHashMap.containsKey(guideline)) {
-				return ExperimentalConstants.guidelineHashMap.get(guideline);
-			} else if (guideline.toLowerCase().contains("oecd tg 305c")) {
-				// Handles an edge case with unicode quotes that can't be replaced properly
-				return "OECD Guideline 305C";
-			}
-			return guideline;
-		}
 
 		private static String keepOecdGuidelineForms(String s) {
 			// Keep exactly “OECD Guideline 305”, “OECD Guideline 305-I”, “OECD
@@ -503,75 +575,7 @@ public class BCFUtilities {
 			return null;
 		}
 
-		private static String cleanTitle(String t) {
-			String s = t.replaceAll("\\s+", " ").trim();
-			if (s.isEmpty())
-				return s;
-			// Capitalize first letter, keep acronyms
-			return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
-		}
-
-		private static boolean looksLikePublication(String s) {
-			boolean hasYear = Pattern.compile("\\b(19|20)\\d{2}\\b").matcher(s).find();
-			boolean hasAuthors = Pattern.compile("(?i)[A-Z][a-z]+\\s*,\\s*[A-Z]\\.?").matcher(s).find()
-					|| s.contains("ET AL") || s.contains("et al");
-			boolean hasJournalish = Pattern.compile("(?i)(Environ|Toxicol|Technol|Journal|Chem|Report)").matcher(s)
-					.find();
-			return hasYear && (hasAuthors || hasJournalish);
-		}
-
-		private static String tidyCapitalization(String s) {
-			if (looksLikePublication(s) && s.charAt(0) == s.toLowerCase(Locale.ROOT).charAt(0)) {
-				return Character.toUpperCase(s.charAt(0)) + s.substring(1);
-			}
-
-			if (s.length() > 10 && s.equals(s.toUpperCase(Locale.ROOT))) {
-				String lower = s.toLowerCase(Locale.ROOT);
-				return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
-			} else if (s.length() > 6 && s.equals(s.toLowerCase(Locale.ROOT))) {
-				return Character.toUpperCase(s.charAt(0)) + s.substring(1);
-			} else if (s.charAt(0) == s.toLowerCase(Locale.ROOT).charAt(0)) {
-				return Character.toUpperCase(s.charAt(0)) + s.substring(1);
-			}
-
-			return s;
-		}
-
-		// --- Quick demo ---
-		public static void test(String[] args) {
-			String[] samples = {
-					// "OECD Guideline 305",
-					// "OECD Guideline 305-I",
-					// "OECD Guideline 210",
-					// "EU Method C.13 (Bioconcentration: Flow-through Fish Test)",
-					// "EPA OPPTS 850.1730 (Fish Bioconcentration Test)",
-					// "EPA OPP 165-4 (Laboratory Studies of Pesticide Accumulation in Fish)",
-					// "EPA OTS 797.1520 (Fish Bioconcentration Test-Rainbow Trout)",
-					// "ASTM E1022-94",
-					// "ASTM Proposed Standard Practice ... Draft No. 9",
-					// "in vivo fish bioconcentration study guidelines referenced in Kanpogyo
-					// Notification No. 5, Yakuhatsu Notification No. 615 and 49 Kiyoku Notification
-					// No. 392",
-					// "Study method concerning new chemical substances? provided in Kanpogyo No5,
-					// Yakuhatsu No.615 and 49 Kiyoku No.392, 1974",
-					// "Test Method Relating to New Chemical Substances (Yakushokuhatsu 0331 No.7
-					// ... 2011)",
-					// "In accordance with the Law ... (Japan 1973. Law No. 117)",
-					// "as per mentioned below",
-					// "no data",
-					// "OPPTS",
-					// "EPAOECD",
-					// "OECD - OECD, 2012",
-					// "Oliver, B.G. and A.J. Niimi. 1983. ... Environ. Sci. Technol.",
-					// "‘’OECD TG 305C “Degree of Bioconcentration in Fish’’",
-					// "\u2018\u2019OECD TG 305C “Degree of Bioconcentration in Fish\u2019\u2019",
-					"as below", "draft document of the new OECD TG for the S9 assay.", "no data",
-					"proposed guidelines of the Environmental Protection Agency as published in the Federal Register July 10, 1978 and modified October 3, 1980; specifically parts 163.62-1l(d) and 163.165-3 entitled Fish Accumulation",
-					"see 'Version / remarks'" };
-			for (String s : samples) {
-				System.out.printf("%-140s -> %s%n", s, normalizeTestGuideline(s));
-			}
-		}
+		
 	}
 
 	public class ResponseSiteFormatter {
@@ -694,10 +698,10 @@ public class BCFUtilities {
 			boolean badHandled = handleBadResponseSites(s, er);
 			if (!badHandled && !unhandledSites.contains(s)) {
 				unhandledSites.add(s);
-//                System.out.println("Unhandled response site value: " + s);
+				//                System.out.println("Unhandled response site value: " + s);
 			} else if (badHandled && !badSites.contains(s)) {
 				badSites.add(s);
-//                System.out.println("Bad response site value handled: " + s);
+				//                System.out.println("Bad response site value handled: " + s);
 			}
 
 			return null;

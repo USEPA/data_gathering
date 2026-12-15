@@ -23,6 +23,8 @@ import gov.epa.exp_data_gathering.parse.CompareExperimentalRecords;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecords;
 import gov.epa.exp_data_gathering.parse.Parse;
+import gov.epa.exp_data_gathering.parse.TsvToExcel;
+import gov.epa.exp_data_gathering.parse.ECOTOX.RecordEcotox;
 import gov.epa.exp_data_gathering.parse.QSAR_ToolBox.ParseQSAR_ToolBox;
 import gov.epa.exp_data_gathering.parse.QSAR_ToolBox.RecordQSAR_ToolBox;
 import gov.epa.exp_data_gathering.parse.QSAR_ToolBox2.RecordQSAR_ToolBox2.Species;
@@ -40,7 +42,7 @@ public class ParseQSAR_ToolBox2 extends Parse {
 	public static String fileNameBCF_ECHA_REACH = "bcfbaf echa reach v.4.8.2 2026-06-02.xlsx";
 
 	public static String fileNameBCF_CanadaNew = "new files" + File.separator
-			+ "bioaccumulation canada v.4.9 2026-08-04.xlsx";
+			+ "Bioaccumulation Canada v.4.9 2026-12-11.xlsx";
 	public static String fileNameBCF_CEFICNew = "new files" + File.separator
 			+ "bioaccumulation fish CEFIC LRI v.4.9 2026-08-04.xlsx";
 	public static String fileNameBCF_NITENew = "new files" + File.separator
@@ -261,6 +263,7 @@ public class ParseQSAR_ToolBox2 extends Parse {
 				}
 
 				if (filterByDatabase && !requiredDatabase.equals(record.Database)) {
+					System.out.println(requiredDatabase+"\t"+ record.Database);
 					continue;
 				}
 
@@ -349,13 +352,20 @@ public class ParseQSAR_ToolBox2 extends Parse {
 //		TODO assign flow-through for NITE records with guideline not set to flow-through since most of records in that spreadsheet are flow-through and Japanese are consistent in the method they use
 		
 		
-		// String[] filenames = { fileNameBCF_ECHA_REACHNew };
-		// String [] filenames= {fileNameBCF_NITENew, fileNameBCF_ECHA_REACHNew};
+		 String[] filenames = { fileNameBCF_ECHA_REACHNew };
+//		 String [] filenames= {fileNameBCF_NITENew, fileNameBCF_ECHA_REACHNew};
 		// String [] filenames= {fileNameBCF_NITENew};
-		String [] filenames = {fileNameBCF_ECHA_REACHNew, fileNameBCF_CanadaNew, fileNameBCF_CEFICNew, fileNameBCF_NITENew};
+
+//		String [] filenames = {fileNameBCF_ECHA_REACHNew, fileNameBCF_CanadaNew,
+//				fileNameBCF_CEFICNew, fileNameBCF_NITENew};
+
+		
+//		String [] filenames = {fileNameBCF_CanadaNew};
+
 		RecordQSAR_ToolBox2.omitBasedOnGLPCompliance = true;
 		
 		for (String filename : filenames) {
+			System.out.println("\n*************\n"+filename);
 			ParseQSAR_ToolBox2 p = new ParseQSAR_ToolBox2(filename);
 			p.charset = "UTF-8";
 			p.generateOriginalJSONRecords = false;
@@ -372,7 +382,30 @@ public class ParseQSAR_ToolBox2 extends Parse {
 					+ JsonUtilities.gsonPretty.toJson(BCFUtilities.ResponseSiteFormatter.badSites));
 			System.out.println("Unhandled response sites:"
 					+ JsonUtilities.gsonPretty.toJson(BCFUtilities.ResponseSiteFormatter.unhandledSites));
+			
 		}
+		
+//		System.out.println("\nNull Guidelines:");
+//		for (String key:BcfQSARMapper.guidelineMap.keySet()) {
+//			
+//			if( BcfQSARMapper.guidelineMap.get(key)==null) {
+//				System.out.println(key+"\t"+BcfQSARMapper.guidelineMap.get(key));
+//			}
+//		}
+//		
+//		System.out.println("\n\nStandardized Guidelines:");
+//		for (String key:BcfQSARMapper.guidelineMap.keySet()) {
+//			if( BcfQSARMapper.guidelineMap.get(key)!=null) {
+//				System.out.println(key+"\t"+BcfQSARMapper.guidelineMap.get(key));
+//			}
+//		}
+
+		System.out.println("\nGuidelines:");
+		for (String key:BcfQSARMapper.guidelineMap.keySet()) {
+//			System.out.println(key);
+			System.out.println(key+"\t"+BcfQSARMapper.guidelineMap.get(key));
+		}
+
 	}
 	
 
@@ -468,7 +501,46 @@ public class ParseQSAR_ToolBox2 extends Parse {
 //		         "2026-11-06");
 
 	}
+	
+	static void convertTsvFilesToExcel() {
+		
+		
+		String folder="data\\experimental\\QSAR_Toolbox\\text files\\";
+		String folderExcel="data\\experimental\\QSAR_Toolbox\\excel files\\";
+		
+//		String[] filenames = { "bioaccumulation canada v.4.8.2 2026-06-02.tsv",
+//				"bioaccumulation fish CEFIC LRI v.4.8.2 2026-06-02.tsv",
+//				"Bioconcentration and logKow NITE v.4.8.2 2026-06-02.tsv",
+//				"bcfbaf echa reach v.4.8.2 2026-06-02.tsv"};
+		
+//		String[] filenames = { 
+//				"REACH Bioaccumulation database (normalized) v.4.9 2026-08-04.tsv",
+//				"bioaccumulation canada v.4.9 2026-08-04.tsv",
+//				"bioaccumulation fish CEFIC LRI v.4.9 2026-08-04.tsv",
+//				"Bioconcentration and logKow NITE v.4.9 2026-08-04.tsv",
+//				"bcfbaf echa reach v.4.9 2026-08-04.tsv"};
+		
+//		String [] filenames= {"biodegradation in water screening tests v.4.9 2026-08-04.tsv"};
+//		String []filenames = {"Bioconcentration and LogKow NITE 4.9 2026-11-04.csv"};
+//		String []filenames = {"biodegradation NITE 4.9 2026-11-06.csv"};
+//		String []filenames = {"bcfbaf echa reach v.4.9 2026-11-20.tsv"};
+		String [] filenames = {"Bioaccumulation Canada v.4.9 2026-12-11.tsv"};
+		
+		boolean stopAtFirstBlankRow=true;
+		boolean detectNumerics=false;//keep as strings in excel
+		
+		for (String filename:filenames) {
+			String tsvPath = folder+filename;
+			
+			System.out.println(folder+filename+"\t"+new File(folder+filename).exists());
+			String xlsxPath = folderExcel+filename.replace(".tsv", ".xlsx");
+			TsvToExcel.tsvToExcel(tsvPath, xlsxPath, stopAtFirstBlankRow, detectNumerics);
+		}
+	}
+	
 	public static void main(String[] args) {
+		
+//		 convertTsvFilesToExcel();
 		runBCF();
 		// runBiodegWaterScreening();
 //		runKoc();

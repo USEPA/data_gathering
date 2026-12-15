@@ -10,6 +10,8 @@ import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -18,6 +20,7 @@ import org.apache.commons.text.WordUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
+import gov.epa.QSAR.utilities.JsonUtilities;
 import gov.epa.api.ExperimentalConstants;
 import gov.epa.database.SQLite_Utilities;
 import gov.epa.database.SqlUtilities;
@@ -27,6 +30,7 @@ import gov.epa.exp_data_gathering.parse.BCFUtilities;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
 import gov.epa.exp_data_gathering.parse.LiteratureSource;
 import gov.epa.exp_data_gathering.parse.ParameterValue;
+import gov.epa.exp_data_gathering.parse.TestGuidelineFormatter;
 import gov.epa.exp_data_gathering.parse.UnitConverter;
 
 
@@ -1263,65 +1267,87 @@ public class RecordEcotox {
 		}
 	}
 
+	public static Map<String,String> guidelineMap=new TreeMap<>();
+	
 	private void setParameterGuideline(ExperimentalRecord er) {
 		
 		//TODO figure out which guidelines are valid and only use the good ones during dataset creation
 		
 		// Test Guideline (test_method and test_method_comments)
+		
+			
 		if (test_method != null && !test_method.trim().isEmpty()) {
+			
+			
 			
 			String guideline="";
 			
-			if(test_method!=null) {
+			if(test_method!=null && !test_method.equals("Other Method")) {
 				guideline = test_method;
 			}
 			
 			if(guideline.equals("Not coded") || guideline.equals("Not reported")) {
 				return;
 			}
-			
 
 			if (test_method_comments != null && !test_method_comments.trim().isEmpty()) {
-				guideline += " - " + test_method_comments;
+								
+				if(guideline.equals("Organization for Economic Cooperation and Development")) {
+					
+					if(!test_method_comments.contains("OECD")) {
+						guideline="OECD - "+ test_method_comments;	
+					} else {
+						guideline=test_method_comments;
+					}
+					
+				} else if (guideline.equals("")){
+					guideline += test_method_comments;
+				} else {
+					guideline += " - " + test_method_comments;	
+				}
 			}
 
-//TODO clean up entries:
-//			ASTM (unspecified)
-//			American Society for Testing and Materials- 1978 TEST 1022-84
-//			Environment Canada- 1990 REPORT EPS/1/RM/9
-//			Environment Canada- EPS1/RM/9
-//			OECD Guideline 305
-//			OECD Guideline 305-II
-//			Organization for Economic Cooperation and Development
-//			Organization for Economic Cooperation and Development- 2012 TEST 305
-//			Organization for Economic Cooperation and Development- 2019 TEST 203
-//			Organization for Economic Cooperation and Development- OECD 305
-//			Organization for Economic Cooperation and Development- OECD 305, 2004
-//			Organization for Economic Cooperation and Development- OECD GUIDELINES TEST NO. 210, 1992
-//			Organization for Economic Cooperation and Development- OECD NO. 305, 1996
-//			Organization for Economic Cooperation and Development- OECD NO. 305, 2012
-//			Organization for Economic Cooperation and Development- OECD TEST 305
-//			Organization for Economic Cooperation and Development- OECD TEST GUIDELINE NO. 305
-//			Organization for Economic Cooperation and Development- OECD TEST GUIDELINE NO. 305, 2012
-//			Organization for Economic Cooperation and Development- OECD, 2012
-//			Other Method- ANKLEY ET AL. (2001)
-//			Other Method- ANKLEY, G. T., JENSEN, K. M., KAHL, M. D, KORTE, J. J., AND MAKYNEN, E. A. (2001). DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290
-//			Other Method- LIAO ET AL (2003) AND TSAI AND LIAO (2006)
-//			Other Method- SUHENDRAYATNA ET AL. 2001, 2002
-//			USEPA and OECD methods
-//			USEPA and OECD methods- OECD TEST NO. 305 (2012),US EPA EPA 712-C-16-003 (2016)
-//			USEPA and Other Methods- US EPA (2002) EPA/600/R-01/067; ANKLEY, G.T., JENSEN, K.M., KAHL, M.D., KORTE, J.J., MAKYNEN, E.A. 2001. DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290
-//			USEPA and STDMETH methods
-			
 			if (ExperimentalConstants.guidelineHashMap.containsKey(guideline)) {
 				guideline = ExperimentalConstants.guidelineHashMap.get(guideline);
 			}
 
+//			String normalizedGuideline = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(guideline);
+//			if (normalizedGuideline != null && ExperimentalConstants.guidelineHashMap.containsKey(normalizedGuideline)) {
+//				normalizedGuideline = ExperimentalConstants.guidelineHashMap.get(normalizedGuideline);
+//			}
+			
 			String normalizedGuideline = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(guideline);
+//			String normalizedGuideline = TestGuidelineFormatter.normalizeTestGuidelineUsingMap(guideline);
+			
+//			if(normalizedGuideline!=null && normalizedGuideline.equals("2012 TEST 305")) {
+//				System.out.println("2012 TEST 305:\t"+guideline);
+//			}
 
-			if (normalizedGuideline != null && ExperimentalConstants.guidelineHashMap.containsKey(normalizedGuideline)) {
-				normalizedGuideline = ExperimentalConstants.guidelineHashMap.get(normalizedGuideline);
-			}
+			
+//			if(guideline!=null) {
+//				if(guideline.equals("OECD BIOCONCENTRATION TEST 305 (OECD,1996)") ||
+//						guideline.equals("OECD BIOCONCENTRATION TEST 305 (OECD, 1996)") ||
+//						guideline.equals("BIOCONCENTRATION TEST 305, OECD, 1996")) {
+//					normalizedGuideline="OECD Guideline 305";
+//				} else if (guideline.equals("United States Environmental Protection Agency")) {
+//					normalizedGuideline="US EPA/STDMETH (unspecified)";
+//				} else if (guideline.equals("Office of Prevention, Pesticides and Toxic Substances Harmonized Test Guidelines")) {
+//					normalizedGuideline="US EPA/OPPTS/STDMETH (unspecified)";
+//				} else if (guideline.contains("PROPOSED STANDARD PRACTICE FOR CONDUCTING BIOCONCENTRATION TESTS WITH FISHES AND SALTWATER BIVALVE MOLLUSCS, 1979")) {
+//					normalizedGuideline="ASTM Proposed Standard Practice for Conducting Bioconcentration Tests with Fishes and Saltwater Bivalve Molluscs, 1979";
+//				} else if(guideline.contains("\"\"\"BIOCONCENTRATION TEST OF CHEMICAL SUBSTANCES IN THE BODIES OF FISH AND SHELLFISH\"\" STIPULATED IN THE \"\"TEST METHOD RELATED TO NEW CHEMICAL SUBSTANCES (KANPOGYO NO. 5, YAKUHATSU NO. 15, 49 KIKYOKU NO. 392, JULY 1974) AND THE \"\"BIOACCUMULATION: 305C, DEGREE OF BIOCONCENTRATION IN FISH\"\" STIPULATED IN THE \"\"OECD GUIDELINES FOR TESTING OF CHEMICALS\"\" (MAY 12, 1981)\"")) {
+////					System.out.println(test_method_comments);
+//					normalizedGuideline="OECD Guideline 305C";
+//				}
+//			}
+			
+			//TODO normalizeTestGuideline failed:
+//			if(guideline!=null && (guideline.contains("OECD BIOCONCENTRATION TEST 305 (OECD,1996)") 
+//					|| guideline.contains("BIOCONCENTRATION TEST 305, OECD, 1996")
+//					||  guideline.contains("OECD BIOCONCENTRATION TEST 305 (OECD, 1996)")) ) {
+//				normalizedGuideline="OECD Guideline 305";
+//			}
+			
 
 			if (normalizedGuideline != null && !normalizedGuideline.isEmpty()) {
 				er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, normalizedGuideline);
@@ -1329,8 +1355,34 @@ public class RecordEcotox {
 			
 //			System.out.println(guideline+"\t"+normalizedGuideline);
 			
-			if (guideline.equals(ExperimentalConstants.guidelineOecd305)) {
+			if (guideline.equals(ExperimentalConstants.GUIDELINE_OECD_305)) {
 				BCFUtilities.setOecd305Parameters(er);
+			}
+			
+//			if(guideline.equals("OECD - TG 236, 2013")) {
+//				System.out.println("OECD - TG 236, 2013:\n"+JsonUtilities.gsonPretty.toJson(this));
+//				System.out.println(JsonUtilities.gsonPretty.toJson(er)+"\n");
+//			}
+			
+			
+			if(er.keep ) {
+				//Only track the fish entries to reduce to manageable level
+				if(er.experimental_parameters.containsKey(ExperimentalConstants.expParamSpeciesSupercategory)) {
+					if(er.experimental_parameters.get(ExperimentalConstants.expParamSpeciesSupercategory).equals("Fish")) {
+						guidelineMap.put(guideline, normalizedGuideline);
+					}
+				}
+				
+				//				System.out.println(this.test_method+"\t"+this.test_method_comments+"\t"+normalizedGuideline);
+//				guidelineMap.put(guideline, normalizedGuideline);
+				
+//				if(er.experimental_parameters.get("Species supercategory").equals("Fish")) {
+//					if(normalizedGuideline==null) {
+////						System.out.println(guideline);
+//					} else {
+//						guidelineMap.put(guideline, normalizedGuideline);
+//					}
+//				}
 			}
 		}
 	}

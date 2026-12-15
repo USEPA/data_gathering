@@ -7,8 +7,10 @@ import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,6 +27,7 @@ import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
 import gov.epa.exp_data_gathering.parse.LiteratureSource;
 import gov.epa.exp_data_gathering.parse.ParameterValue;
 import gov.epa.exp_data_gathering.parse.PublicSource;
+import gov.epa.exp_data_gathering.parse.TestGuidelineFormatter;
 import gov.epa.exp_data_gathering.parse.TextUtilities;
 import gov.epa.exp_data_gathering.parse.UnitConverter;
 import gov.epa.exp_data_gathering.parse.QSAR_ToolBox2.RecordQSAR_ToolBox2.Species;
@@ -73,6 +76,10 @@ public class BcfQSARMapper implements QSARRecordMapper {
 	}
 
 	private void setPropertyName(RecordQSAR_ToolBox2 row, ExperimentalRecord er) {
+		
+//		if(!row.Endpoint.equals("BCF"))
+//			System.out.println(row.Endpoint);
+		
 		if(row.Endpoint.equals("BCF") || row.Endpoint.equals("BCFss")) {
 			er.property_name=ExperimentalConstants.strBCF;
 		} else if(row.Endpoint.equals("Other Endpoint")) {			
@@ -83,10 +90,14 @@ public class BcfQSARMapper implements QSARRecordMapper {
 
 			if(okEndpoints.contains(row.Endpoint_other)) {
 				er.property_name=ExperimentalConstants.strBCF;
-			} 
+			}
+			
+		} else if (row.Endpoint.contains("BAF")) {
+//			System.out.println(row.Endpoint);
+			er.property_name=ExperimentalConstants.strBAF;
 
 		} else if(row.Endpoint.equals("BMF") || row.Endpoint.equals("BSAF") || 
-				row.Endpoint.equals("Other") || row.Endpoint.equals("BAF")) {			
+				row.Endpoint.equals("Other")) {			
 			//TODO
 		} else {
 			System.out.println("Handle "+row.Endpoint);
@@ -271,7 +282,11 @@ public class BcfQSARMapper implements QSARRecordMapper {
 		addParametersTestLocationAndExposureType(row, er);		
 		addParameterReliability(row, er);
 		addParameterLipidContent(row, er);
+		addParameterResponseSite(row, er);
+		addParameterWaterConcentration(row, er);
 
+		addParameterCalculationMethod(row, er);
+		setSpeciesParameters(row, htSpeciesByBinomialName, er);
 		addParameterTestGuideline(row, er);
 		
 		if (row.GLP_compliance != null) {
@@ -281,12 +296,6 @@ public class BcfQSARMapper implements QSARRecordMapper {
 				er.reason = "GLP compliance = " + row.GLP_compliance;
 			}
 		}
-
-		setSpeciesParameters(row, htSpeciesByBinomialName, er);
-		addParameterResponseSite(row, er);
-		addParameterWaterConcentration(row, er);
-		
-		setCalculationMethod(row, er);
 
 		if (row.Statistics != null) {
 			er.experimental_parameters.put("Statistics", row.Statistics);
@@ -298,7 +307,7 @@ public class BcfQSARMapper implements QSARRecordMapper {
 
 	}
 
-	private void setCalculationMethod(RecordQSAR_ToolBox2 row, ExperimentalRecord er) {
+	private void addParameterCalculationMethod(RecordQSAR_ToolBox2 row, ExperimentalRecord er) {
 
 		String paramName = ExperimentalConstants.expParamCalculationMethod;
 
@@ -315,8 +324,17 @@ public class BcfQSARMapper implements QSARRecordMapper {
 			
 			er.experimental_parameters.put(paramName, row.Calculation_basis);
 //			System.out.println(row.Calculation_basis);
-			return;
+//			return;
 		}
+		
+		if(row.Principles_of_method_if_other_than_guideline!=null) {
+			if(row.Principles_of_method_if_other_than_guideline.contains("regression") && row.Principles_of_method_if_other_than_guideline.contains("equation")) {
+				er.keep=false;
+				er.updateReason("Principles_of_method_if_other_than_guideline indicates record is estimated: "+ row.Principles_of_method_if_other_than_guideline);
+//				System.out.println("Principles_of_method_if_other_than_guideline indicates record is estimated: "+ row.Principles_of_method_if_other_than_guideline);
+			}
+		}
+		
 		
 		if (row.Endpoint != null) {
 			if(row.Endpoint.equals("BCFss")) {
@@ -325,11 +343,10 @@ public class BcfQSARMapper implements QSARRecordMapper {
 			}
 		}
 
-		String guidelines = "";
-		if (er.experimental_parameters.get(ExperimentalConstants.expParamGuideline) != null) {
-			guidelines = er.experimental_parameters.get(ExperimentalConstants.expParamGuideline).toString();
-		}
-		
+//		String guidelines = "";
+//		if (er.experimental_parameters.get(ExperimentalConstants.expParamGuideline) != null) {
+//			guidelines = er.experimental_parameters.get(ExperimentalConstants.expParamGuideline).toString();
+//		}
 		//TODO should we set calculation method based on test guideline for BCF?
 
 	}
@@ -565,7 +582,7 @@ public class BcfQSARMapper implements QSARRecordMapper {
 			if (er.experimental_parameters.get("Test guideline")!=null) {
 				
 				String guideline2 = (String)er.experimental_parameters.get("Test guideline");
-				if (guideline2.equals(ExperimentalConstants.guidelineOecd305)) {
+				if (guideline2.equals(ExperimentalConstants.GUIDELINE_OECD_305)) {
 					BCFUtilities.setOecd305Parameters(er);
 				} else if (guideline2.contains("850.1730")) {
 					BCFUtilities.setOpps8501730Parameters(er);
@@ -751,6 +768,8 @@ public class BcfQSARMapper implements QSARRecordMapper {
 			return null;
 		}
 	}
+	
+	public static Map<String,String> guidelineMap=new TreeMap<>();
 
 	private void addParameterTestGuideline(RecordQSAR_ToolBox2 row, ExperimentalRecord er) {
 		JsonObject jo = new JsonObject();
@@ -765,37 +784,115 @@ public class BcfQSARMapper implements QSARRecordMapper {
 		if(row.Qualifier_of_guideline!=null && row.Qualifier_of_guideline.equals("no guideline followed")) {
 			er.keep=false;
 			er.reason="no guideline followed";
+			return;
+		}
+		
+		String src=null;
+		
+		if(row.Principles_of_method_if_other_than_guideline!=null) {
+//			row.Principles_of_method_if_other_than_guideline=row.Principles_of_method_if_other_than_guideline.replace("- Principle of test:", "Principle of test:");
+			String details = row.Principles_of_method_if_other_than_guideline.replace("- Principle of test:", "Principle of test:");
+			if(row.Details_on_results!=null) {
+				details += "; "+row.Details_on_results;
+			}
+			er.experimental_parameters.put(ExperimentalConstants.expParamExperimentalDetails,details);
+		} else if(row.Details_on_results!=null) {
+			er.experimental_parameters.put(ExperimentalConstants.expParamExperimentalDetails,row.Details_on_results);
 		}
 		
 		
 		if (row.Test_guideline != null) {
+			
 			if (row.Test_guideline.toLowerCase().contains("other test guideline")) {
-				guideline = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(row.Test_guideline_other);
+				
+				if (row.Test_guideline_other.toLowerCase().contains("as mentioned below") || 
+						row.Test_guideline_other.toLowerCase().contains("refer below principle")||
+						row.Test_guideline_other.toLowerCase().contains("as per mentioned below")||
+						row.Test_guideline_other.toLowerCase().contains("refer principle below") ||
+						row.Test_guideline_other.toLowerCase().contains("as below")) {
+
+					if(row.Principles_of_method_if_other_than_guideline!=null) {
+						guideline=row.Principles_of_method_if_other_than_guideline;
+						
+						src="Principles_of_method_if_other_than_guideline";
+						
+//						System.out.println("row.Principles_of_method_if_other_than_guideline:\t"+row.Principles_of_method_if_other_than_guideline);
+								
+					}else if(row.Calculation_basis==null) {
+						System.out.println("row.Calculation_basis==null\t"+JsonUtilities.gsonPretty.toJson(row));
+						
+					}else if(row.Calculation_basis.equals("Other Calculation basis")) {
+						guideline=row.Calculation_basis_other;
+						src="Calculation_basis_other";
+						System.out.println("row.Calculation_basis_other\t"+row.Calculation_basis_other);
+					} else {
+						System.out.println("row.Calculation_basis:\t"+row.Calculation_basis+"\t"+row.Calculation_basis_other);
+					}
+					
+				} else if (row.Test_guideline_other.toLowerCase().contains("not reported") || 
+						row.Test_guideline_other.toLowerCase().contains("no data") ||
+						row.Test_guideline_other.toLowerCase().contains("no guideline")) {
+					return;
+				} else {
+//					System.out.println("row.Test_guideline_other:\t"+row.Test_guideline_other);
+					guideline = row.Test_guideline_other;
+					src="Test_guideline_other";
+				}
 			} else {
-				guideline = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(row.Test_guideline);
+				guideline = row.Test_guideline;
+				src="Test_guideline";
 			}
 		} else {
 			if (row.Test_guideline_0 != null) {
 				if (row.Test_guideline_0.toLowerCase().contains("other test guideline")) {
-					guideline = BCFUtilities.TestGuidelineFormatter
-							.normalizeTestGuideline(row.Test_guideline_other_0);
+					guideline = row.Test_guideline_other_0;
+					src="Test_guideline_other_0";
 				} else {
-					guideline = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(row.Test_guideline_0);
+					guideline = row.Test_guideline_0;
+					src="Test_guideline_0";
 				}
+			} else if(row.Principles_of_method_if_other_than_guideline!=null) {
+				guideline = row.Principles_of_method_if_other_than_guideline;
+				src="Principles_of_method_if_other_than_guideline";
 			}
 		}
 
-		if (guideline != null && !guideline.isEmpty()) {
+//		  "Test_guideline": "Other Test Guideline",
 
-			String guideline2 = BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(row.Test_guideline);
-
-			//			System.out.println(guideline+"\t"+guideline2);
-
-			er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, guideline2);
-
+		  
+		if (guideline!=null) {
+			
+//			if(!src.equals("Test_guideline"))
+//				System.out.println(src+"\t"+guideline);
+			
+			String normalizedGuideline=BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(guideline);
+//			String normalizedGuideline = TestGuidelineFormatter.normalizeTestGuidelineUsingMap(guideline);
 
 			
+			if(normalizedGuideline!=null) {
+				er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, normalizedGuideline);
+			}
+			
+			if(er.keep) {
+				
+//				if(src.equals("Principles_of_method_if_other_than_guideline")) {
+//					if(!guideline.contains("OECD") && normalizedGuideline!=null) {
+//						System.out.println(guideline+"\t"+normalizedGuideline);	
+//					}
+//				}
+
+				if(er.experimental_parameters.containsKey(ExperimentalConstants.expParamSpeciesSupercategory)) {
+					if(er.experimental_parameters.get(ExperimentalConstants.expParamSpeciesSupercategory).equals("Fish")) {
+						guidelineMap.put(guideline, normalizedGuideline);
+					}
+				}
+			}
+		}else {
+			if(er.keep) {
+//				System.out.println("guideline=null\t"+JsonUtilities.gsonPretty.toJson(row));
+			}
 		}
+
 
 	}
 
