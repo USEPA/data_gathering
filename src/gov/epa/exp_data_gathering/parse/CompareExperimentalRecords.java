@@ -1,6 +1,10 @@
 package gov.epa.exp_data_gathering.parse;
 
 import java.awt.FlowLayout;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -1345,8 +1349,22 @@ public class CompareExperimentalRecords {
 				}
 			}
 
+			String tsv_string = "Parameter Name\tParameter Value\tSource\n";
 			for (String item : hsParams) {
 				System.out.println(item);
+				tsv_string += item + "\n";
+			}
+
+			String outputFilePath = "output/unique_parameter_values.tsv";
+			try {
+				File outputFile = new File(outputFilePath);
+				outputFile.getParentFile().mkdirs(); // Create parent directories if they don't exist
+				BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile));
+				writer.write(tsv_string);
+				writer.close();
+				System.out.println("Unique parameter values written to: " + outputFilePath);
+			} catch (IOException e) {
+				System.err.println("Error writing to file: " + e.getMessage());
 			}
 		}
 
