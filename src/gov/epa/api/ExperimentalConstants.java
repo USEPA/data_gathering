@@ -1,7 +1,6 @@
 package gov.epa.api;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -420,6 +419,7 @@ public class ExperimentalConstants {
 	public static final String GUIDELINE_OECD_PREFIX = "OECD Guideline ";
 	public static final String GUIDELINE_OECD_203 = "OECD Guideline 203";
 	public static final String GUIDELINE_OECD_210 = "OECD Guideline 210";
+	public static final String GUIDELINE_OECD_236 = "OECD Guideline 236";
 	public static final String GUIDELINE_OECD_305 = "OECD Guideline 305";
 	public static final String GUIDELINE_OECD_305A = "OECD Guideline 305A";
 	public static final String GUIDELINE_OECD_305B = "OECD Guideline 305B";
@@ -431,27 +431,69 @@ public class ExperimentalConstants {
 	public static final String GUIDELINE_OECD_305III = "OECD Guideline 305-III";
 	public static final String GUIDELINE_OECD_319A = "OECD Guideline 319A";
 	public static final String GUIDELINE_OECD_319B = "OECD Guideline 319B";
+	public static final String GUIDELINE_OECD_UNSPECIFIED = "US EPA/OECD (unspecified)";
+
+	public static final String GUIDELINE_EPA_PESTICIDE_E = "US EPA Pesticide Assessment Guideline Subdivision E";
+	public static final String GUIDELINE_EPA_OPP_72_6 = "US EPA OPP 72-6";
+	public static final String GUIDELINE_EPA_OPP_165_4 = "US EPA OPP 165-4";
+	public static final String GUIDELINE_EPA_OTS_797_1520 = "US EPA OTS 797.1520";
+	public static final String GUIDELINE_EPA_OPPTS_850 = "US EPA OPPTS 850";
+	public static final String GUIDELINE_EPA_OPPTS_850_1710 = "US EPA OPPTS 850.1710";
+	public static final String GUIDELINE_EPA_OPPTS_850_1730 = "US EPA OPPTS 850.1730";
+	public static final String GUIDELINE_EPA_540 = "US EPA 540/9-86-137 (1986)";
+	public static final String GUIDELINE_EPA_STDMETH_UNSPECIFIED = "US EPA/STDMETH (unspecified)";
 
 	public static final String GUIDELINE_US_EPA = "US EPA";
 	public static final String EPA_OPPTS_PREFIX = "US EPA OPPTS ";
 	public static final String EPA_OPP_PREFIX = "US EPA OPP ";
 	public static final String EPA_OTS_PREFIX = "US EPA OTS ";
+	public static final String GUIDELINE_EPA_WATER_QUALITY = "US EPA Biological and Field Methods for Measuring the Quality of Surface Waters and Effluents, 1973";
+	public static final String GUIDELINE_EPA_BLUEGILL = "US EPA Recommended Bioassay for Bluegill Lepomis Macrochirus Partial Chronic Tests, 1973";
+	public static final String GUIDELINE_EPA_UNSPECIFIED = "US EPA (unspecified)";
 
 	public static final String ASTM_PREFIX = "ASTM ";
 	public static final String ASTM_DRAFT_PREFIX = "ASTM Draft No. ";
 	public static final String ASTM_PREFIX_TRUNCATED = "ASTM";
-
-	public static final String GUIDELINE_JAPAN_CSCL = "Japan CSCL bioconcentration test";
+	public static final String GUIDELINE_ASTM_E1022_84 = "ASTM E1022-84";
+	public static final String GUIDELINE_ASTM_E35_21 = "ASTM E35-21";
+	public static final String GUIDELINE_ASTM_E1688_19 = "ASTM E1688-19";
+	public static final String GUIDELINE_ASTM_E707_90 = "ASTM E707-90";
+	public static final String GUIDELINE_ASTM_STP_657 = "ASTM STP 657";
+	public static final String GUIDELINE_ASTM_UNSPECIFIED = "ASTM (unspecified)";
+	
+	public static final String GUIDELINE_JAPAN_UNSPECIFIED = "Japan CSCL bioconcentration test (unspecified)";
 	public static final String GUIDELINE_JAPAN_CSCL_FULL = "Japan CSCL bioconcentration test (Kanpogyo No.5; Yakuhatsu No.615; 49 Kikyoku No.392)";
 	public static final String GUIDELINE_JAPAN_CSCL_YAKUSHOKUHATSU_0331_NO7 = "Japan CSCL bioconcentration test (Yakushokuhatsu 0331 No.7)";
-	public static final String GUIDELINE_JAPAN_LAW117 = "Japan Law No. 117 bioconcentration test";
+	public static final String GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002 = "Japan CSCL bioconcentration test (Yakushokuhatsu No.1121002; Heisei 15.11.13 Seikyoku No.2; Kanpokihatsu No.031121002)";
+	public static final String GUIDELINE_JAPAN_LAW_117 = "Japan Law No. 117 bioconcentration test";
+
+	public static final String GUIDELINE_ENVIRONMENT_CANADA = "Environment Canada EPS 1/RM/9";
+	public static final String GUIDELINE_CHINA_31270_7 = "GB/T 31270.7-2014, Part 7";
+	public static final String GUIDELINE_EU_C13 = "EU Method C.13 (Bioconcentration: Flow-through Fish Test)";
+	public static final String GUIDELINE_3M = "3M Bioconcentration Test Protocol";
+	
+	public static final String GUIDELINE_ANKLEY = "Ankley et al. 2001";
+	public static final String GUIDELINE_LIAO = "Liao et al. 2003 and Tsai and Liao 2006";
+	public static final String GUIDELINE_SITTHICHAIKASEM = "Sitthichaikasem 1978";
+	public static final String GUIDELINE_SPRINGBORN = "Springborn protocol including procedures from Macek et al. 1975 and Barrows et al. 1980 with modifications from Fish Bioconcentration Toxicity Test Environmental Effects Test guidelines (EPA, 1982)";
+	public static final String GUIDELINE_SUHENDRAYATNA = "Suhendrayatna et al. 2001, 2002";
+	public static final String GUIDELINE_BENOIT = "Benoit et al. 1982";
+	public static final String GUIDELINE_KORTE_FREITAG = "Korte et al. 1978 and Freitag et al. 1982";
+	public static final String GUIDELINE_MOUNT_BRUNGS_MCALLISTER = "Mount and Brungs 1967, as modified by McAllister et al. 1972";
+	public static final String GUIDELINE_ANKLEY_HARRIES_PANTER = "Ankley et al. 2001, Harries et al. 2000, and Panter et al. 2002";
+	public static final String GUIDELINE_VIRTANEN = "Virtanen et al. 1980";
+	public static final String GUIDELINE_KREZEMINISKI_SCHULTZ = "Krezeminiski et al. 1975 and Schultz 1973";
+	public static final String GUIDELINE_FREITAG = "Freitag et al. 1982";
+	public static final String GUIDELINE_OLIVER_NIIMI = "Oliver and Niimi 1983";
+	public static final String GUIDELINE_BRANSON_BLAU_ALEXANDER_NEELY = "Branson, Brau, Alexander, and Neely 1975";
+	
+
 
 	// ---------------------------------------------------------------------
 	// Main lookup map
 	// ---------------------------------------------------------------------
 	public static final Map<String, String> guidelineHashMap = new LinkedHashMap<>();
 	
-
 	static {
 		guidelineHashMap.put(normalize("OECD"), GUIDELINE_OECD);
 		guidelineHashMap.put(normalize("OECD (unspecified)"), GUIDELINE_OECD);
@@ -470,12 +512,199 @@ public class ExperimentalConstants {
 		guidelineHashMap.put(normalize("ASTM"), ASTM_PREFIX_TRUNCATED);
 		guidelineHashMap.put(normalize("MITI"), MITI);
 
-		guidelineHashMap.put(normalize("Japan CSCL bioconcentration test"), GUIDELINE_JAPAN_CSCL);
+		guidelineHashMap.put(normalize("Japan CSCL bioconcentration test"), GUIDELINE_JAPAN_UNSPECIFIED);
 		guidelineHashMap.put(normalize("Japan CSCL bioconcentration test (Kanpogyo No.5; Yakuhatsu No.615; 49 Kikyoku No.392)"), GUIDELINE_JAPAN_CSCL_FULL);
 		guidelineHashMap.put(normalize("Japan CSCL bioconcentration test (Yakushokuhatsu 0331 No.7)"), GUIDELINE_JAPAN_CSCL_YAKUSHOKUHATSU_0331_NO7);
-		guidelineHashMap.put(normalize("Japan Law No. 117 bioconcentration test"), GUIDELINE_JAPAN_LAW117);
+		guidelineHashMap.put(normalize("Japan Law No. 117 bioconcentration test"), GUIDELINE_JAPAN_LAW_117);
 
 		guidelineHashMap.put(normalize("Other"), OTHER);
+	}
+
+	public static final Map<String, String> guidelineHashMapLegacy = new LinkedHashMap<>();
+
+	static {
+		// Old guidelines from initial manual filtering
+		guidelineHashMapLegacy.put("OECD Guideline 305 (Bioaccumulation in Fish: Aqueous and Dietary Exposure) -I: Aqueous Exposure Bioconcentration Fish Test", GUIDELINE_OECD_305I);
+		guidelineHashMapLegacy.put("OECD Guideline 305 (Bioaccumulation in Fish: Aqueous and Dietary Exposure) -II: Minimised Aqueous Exposure Fish Test", GUIDELINE_OECD_305II);
+		guidelineHashMapLegacy.put("OECD Guideline 305 (Bioaccumulation in Fish: Aqueous and Dietary Exposure) -III: Dietary Exposure Bioaccumulation Fish Test", GUIDELINE_OECD_305III);
+		guidelineHashMapLegacy.put("OECD Guideline 305 A (Bioaccumulation: Sequential Static Fish Test)", GUIDELINE_OECD_305A);
+		guidelineHashMapLegacy.put("OECD Guideline 305 B (Bioaccumulation: Semi-static Fish Test)", GUIDELINE_OECD_305B);
+		guidelineHashMapLegacy.put("OECD Guideline 305 C (Bioaccumulation: Test For The Degree of Bioconcentration in Fish)", GUIDELINE_OECD_305C);
+		guidelineHashMapLegacy.put("OECD Guideline 305 D (Bioaccumulation: Static Fish Test)", GUIDELINE_OECD_305D);
+		guidelineHashMapLegacy.put("OECD Guideline 305 E (Bioaccumulation: Flow-through Fish Test)", GUIDELINE_OECD_305E);
+		guidelineHashMapLegacy.put("\u2018\u2019OECD TG 305C “Degree of Bioconcentration in Fish\u2019\u2019", GUIDELINE_OECD_305C);
+		guidelineHashMapLegacy.put("â??â??OECD TG 305C â??Degree of Bioconcentration in Fishâ??â??", GUIDELINE_OECD_305C);
+		guidelineHashMapLegacy.put("draft document of the new OECD TG for the S9 assay.", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("EPAOECD - OECD TEST NO. 305 (2012),US EPA EPA 712-C-16-003 (2016)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - 2012 TEST 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - BIOCONCENTRATION TEST 305, OECD, 1996", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD 305, 2004", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD BIOCONCENTRATION TEST 305 (OECD, 1996)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD BIOCONCENTRATION TEST 305 (OECD,1996)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD GUIDELINE 305-II, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD NO. 305, 1996", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD NO. 305, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD TEST 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD TEST GUIDELINE NO. 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - OECD TEST GUIDELINE NO. 305, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD Guideline 305 (Bioconcentration: Flow-through Fish Test)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD Guideline No 305 Bioaccumulation in fish: aqueous and dietary exposure (2012)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD Guidelines for Testing of Chemicals, Guideline 305: Bioaccumulation in Fish: Aqueous and Dietary Exposure.", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("The test was performed according to the OECD Guidelines for Testing of Chemicals No 305 (adopted June 14, 1996): Bioconcentration: Flow-through Fish Test.", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD 203", GUIDELINE_OECD_203);
+		guidelineHashMapLegacy.put("OECD - 2019 TEST 203", GUIDELINE_OECD_203);
+		guidelineHashMapLegacy.put("OECD 210", GUIDELINE_OECD_210);
+		guidelineHashMapLegacy.put("OECD - OECD GUIDELINES TEST NO. 210, 1992", GUIDELINE_OECD_210);
+		guidelineHashMapLegacy.put("OECD 319A", GUIDELINE_OECD_319A);
+		guidelineHashMapLegacy.put("OECD Guideline 319A:Determination of in vitro intrinsic clearance using cryopreserved rainbow trout hepatocytes (RT-HEP), OECD319 A", GUIDELINE_OECD_319A);
+		guidelineHashMapLegacy.put("OECD 319B", GUIDELINE_OECD_319B);
+		guidelineHashMapLegacy.put("OECD 319B - Determination of in vitro intrinsic clearance using Rainbow trout liver S9 subcellular fraction (RT-S9)", GUIDELINE_OECD_319B);
+		guidelineHashMapLegacy.put("OECD 319B : Determination of in vitro intrinsic clearance using rainbow trout liver S9 subcellular fraction (RT-S9)", GUIDELINE_OECD_319B);
+		guidelineHashMapLegacy.put("OECD Guideline 319B: Determination of in vitro intrinsic clearance using rainbow trout liver S9 sub-cellular fraction (RT-S9)", GUIDELINE_OECD_319B);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development", GUIDELINE_OECD_UNSPECIFIED);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- 2012 TEST 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- 2019 TEST 203", GUIDELINE_OECD_203);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD 305, 2004", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD GUIDELINES TEST NO. 210, 1992", GUIDELINE_OECD_210);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD NO. 305, 1996", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD NO. 305, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD TEST 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD TEST GUIDELINE NO. 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD TEST GUIDELINE NO. 305, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Organization for Economic Cooperation and Development- OECD, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("American Society for Testing and Materials- 1978 TEST 1022-84", GUIDELINE_ASTM_E1022_84);
+		guidelineHashMapLegacy.put("Environment Canada- 1990 REPORT EPS/1/RM/9", GUIDELINE_ENVIRONMENT_CANADA);
+		guidelineHashMapLegacy.put("Environment Canada- EPS1/RM/9", GUIDELINE_ENVIRONMENT_CANADA);
+		guidelineHashMapLegacy.put("Other Method- ANKLEY ET AL. (2001)", GUIDELINE_ANKLEY);
+		guidelineHashMapLegacy.put("Other Method- ANKLEY, G. T., JENSEN, K. M., KAHL, M. D, KORTE, J. J., AND MAKYNEN, E. A. (2001). DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290", GUIDELINE_ANKLEY);
+		guidelineHashMapLegacy.put("Other Method- LIAO ET AL (2003) AND TSAI AND LIAO (2006)", GUIDELINE_LIAO);
+		guidelineHashMapLegacy.put("Other Method- SUHENDRAYATNA ET AL. 2001, 2002", GUIDELINE_SUHENDRAYATNA);
+		guidelineHashMapLegacy.put("U.S.EPA Pesticide Assessment Guideline Subdivision E", GUIDELINE_EPA_PESTICIDE_E);
+		guidelineHashMapLegacy.put("US EPA OPP 165-4 (Laboratory Studies of Pesticide Accumulation in Fish)", GUIDELINE_EPA_OPP_165_4);
+		guidelineHashMapLegacy.put("US EPA OPP 72-6 (Aquatic Organism Accumulation Tests)", GUIDELINE_EPA_OPP_72_6);
+		guidelineHashMapLegacy.put("US EPA OTS 797.1520 (Fish Bioconcentration Test-Rainbow Trout)", GUIDELINE_EPA_OTS_797_1520);
+		guidelineHashMapLegacy.put("USEPA and OECD methods", GUIDELINE_OECD_UNSPECIFIED);
+		guidelineHashMapLegacy.put("USEPA and OECD methods- OECD TEST NO. 305 (2012),US EPA EPA 712-C-16-003 (2016)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("USEPA and Other Methods- US EPA (2002) EPA/600/R-01/067; ANKLEY, G.T., JENSEN, K.M., KAHL, M.D., KORTE, J.J., MAKYNEN, E.A. 2001. DESCRIPTION AND EVALUATION OF A SHORT-TERM REPRODUCTION TEST WITH THE FATHEAD MINNOW (PIMEPHALES PROMELAS). ENVIRON. TOXICOL. CHEM. 20, 1276-1290", GUIDELINE_ANKLEY);
+		guidelineHashMapLegacy.put("USEPA and STDMETH methods", GUIDELINE_EPA_STDMETH_UNSPECIFIED);
+		// Added after guideline refactoring, from manually parsing the CompareExperimentalRecords output
+		guidelineHashMapLegacy.put("Ankley et al. (2001)", GUIDELINE_ANKLEY);
+		guidelineHashMapLegacy.put("Ankley, g. t., jensen, k. m., kahl, m. d, korte, j. j., and makynen, e. a. (2001). description and evaluation of a short-term reproduction test with the fathead minnow (pimephales promelas). environ. toxicol. chem. 20, 1276-1290", GUIDELINE_ANKLEY);
+		guidelineHashMapLegacy.put("Bioconcentration test of chemical substances in fish and shellfish (Yakushokuhatsu No.1121 002, Heisei 15.11 .13 Seikyoku No.2, Kanpokihatsu No.031121002, November 21, 2003; the latest revision, November 20, 2006)", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("Bioconcentration Test of Chemical Substances in Fish and Shellfish (Yakushokuhatsu No. 1121002; Heisei 15.11.13 Seikyoku No. 2; Kanpokihatsu No. 031121002; November 21, 2003; latest revision November 20, 2006)", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("Liao et al (2003) and tsai and liao (2006)", GUIDELINE_LIAO);
+		guidelineHashMapLegacy.put("OECD Guidelines for Testing of Chemicals, Guideline 305: Bioaccumulation in Fish: Aqueous and Dietary Exposure", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Oecd 305, 2004", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Oecd test guideline no. 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Oecd test guideline no. 305, 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Oecd- 2012 test 305", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Oecd- 2019 test 203", GUIDELINE_OECD_203);
+		guidelineHashMapLegacy.put("Secp-part 7, (gb/t 31270.7-2014)", GUIDELINE_CHINA_31270_7);
+		guidelineHashMapLegacy.put("Sitthichaikasem, 1978", GUIDELINE_SITTHICHAIKASEM);
+		guidelineHashMapLegacy.put("Springborn protocol including procedures from Macek et al, 1975 and Barrows et al, 1980 with modifications from Fish Bioconcentration Toxicity Test Environmental Effects Test guidelines (EPA, 1982)", GUIDELINE_SPRINGBORN);
+		guidelineHashMapLegacy.put("Test Method Relating to New Chemical Substances Bioconcentration test of chemical substances in fish and shellfish (Yakushokuhatsu No. 1121002, Heisei 15.11.13 Seikyoku No 2, Kanpokihatsu No 031121002, November 21, 2003, latest revision April 1, 2005)", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("Test Method Relating to New Chemical Substances Bioconcentration test of chemical substances in fish and shellfish (Yakushokuhatsu No. 1121002, Heisei 15.11.13 Seikyoku No 2, Kanpokihatsu No 031121002, November 21, 2003, latest revision Nov 20, 2006)", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("The test was performed according to the OECD Guidelines for Testing of Chemicals No 305 (adopted June 14, 1996): Bioconcentration: Flow-through Fish Test", GUIDELINE_OECD_305);
+		// Added after guideline refactoring, from manually parsing the Ecotox output
+		guidelineHashMapLegacy.put("3M DERIVED METHOD", GUIDELINE_3M);
+		guidelineHashMapLegacy.put("American Society for Testing and Materials - PROPOSED STANDARD PRACTICE FOR CONDUCTING BIOCONCENTRATION TESTS WITH FISHES AND SALTWATER BIVALVE MOLLUSCS, 1979", GUIDELINE_ASTM_E1022_84);
+		guidelineHashMapLegacy.put("BASED ON US EPA 850.1730, 1996, ASTM E1022-84, 1988 AND OECD 305, 1988", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("BENOIT ET AL 1982", GUIDELINE_BENOIT);
+		guidelineHashMapLegacy.put("BIOCONCENTRATION TEST 305, OECD, 1996", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("GUIDELINE 305, OECD 2012", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("KORTE ET AL. 1978 AND FREITAG ET AL. 1982", GUIDELINE_KORTE_FREITAG);
+		guidelineHashMapLegacy.put("MOUNT AND BRUNGS 1967 AS MODIFIED BY MCALLISTER ET AL. 1972", GUIDELINE_MOUNT_BRUNGS_MCALLISTER);
+		guidelineHashMapLegacy.put("OECD - 1997, EC 1999, USEPA 2000", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - 305, 1981", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - 305B", GUIDELINE_OECD_305B);
+		guidelineHashMapLegacy.put("OECD - GUIDELINE 305 (1996)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD - TG 236, 2013", GUIDELINE_OECD_236);
+		guidelineHashMapLegacy.put("OECD - TG 305, GLP, OPPTS 850.1730", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD BIOCONCENTRATION TEST 305 (OECD, 1996)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("OECD BIOCONCENTRATION TEST 305 (OECD,1996)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("ORGANIZATION FOR ECONOMIC CO-OPERATION AND DEVELOPMENT (OECD) GUIDELINES FOR TESTING OF CHEMICALS: BIOACCUMULATION IN FISH (OECD, 1996; OECD, 2012) AND FISH TOXICITY (OECD, 1992; OECD, 2009)", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Office of Prevention, Pesticides and Toxic Substances Harmonized Test Guidelines", GUIDELINE_EPA_OPPTS_850);
+		guidelineHashMapLegacy.put("SIMILAR TO METHODS DESCRIBED BY ANKLEY ET AL., 2001; HARRIES ET AL., 2000; PANTER ET Al., 2002.", GUIDELINE_ANKLEY_HARRIES_PANTER);
+		guidelineHashMapLegacy.put("SPRINGBORN LIFE SCIENCES PROTOCOL NO. 020188/FM-BIOC.BFRIP", GUIDELINE_SPRINGBORN);
+		guidelineHashMapLegacy.put("USEPA and ASTM methods - ASTM 1993A, 1993B, US EPA DATE NOT REPORTED", GUIDELINE_ASTM_E1022_84);
+		guidelineHashMapLegacy.put("USEPA and OECD methods - OECD PROTOCOL TG305, USEPA 2002A, 2002B", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("United States Environmental Protection Agency", GUIDELINE_EPA_UNSPECIFIED);
+		guidelineHashMapLegacy.put("United States Environmental Protection Agency - 1999 TEST EPA-NHEERL-DUL 3544", GUIDELINE_EPA_OPPTS_850);
+		guidelineHashMapLegacy.put("United States Environmental Protection Agency - BIOLOGICAL FIELD AND LABORATORY METHODS FOR MEASURING THE QUALITY OF SURFACE WATERS AND EFFLUENTS ,1973", GUIDELINE_EPA_WATER_QUALITY);
+		guidelineHashMapLegacy.put("United States Environmental Protection Agency - EPA 540/9-86-137 (1986)", GUIDELINE_EPA_540);
+		guidelineHashMapLegacy.put("United States Environmental Protection Agency - RECOMMENDED BIOASSAY PROCEDURE FOR BLUEGILL LEPOMIS MACROCHIRUS PARTIAL CHRONIC TESTS, 1972", GUIDELINE_EPA_BLUEGILL);
+		guidelineHashMapLegacy.put("VIRTANEN ET. AL 1980", GUIDELINE_VIRTANEN);
+		// Added after guideline refactoring, from manually parsing the QSAR Toolbox output
+		guidelineHashMapLegacy.put("92/69/EEC, C.13 OECD 305 Bioconcentration: Flow - through fish test", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("ASTM 1993. Standard Practice for Conducting Bioconcentration Tests with fishes and Saltwater Bivalve Mollluscs. E1022-84 (Reapproved 1988)", GUIDELINE_ASTM_E1022_84);
+		guidelineHashMapLegacy.put("ASTM Committee E-35.21", GUIDELINE_ASTM_E35_21);
+		guidelineHashMapLegacy.put("ASTM E1688 (Standard Guide For Determination of Bioaccumulation of Sediment-associated Contaminants By Benthic Invertebrates)", GUIDELINE_ASTM_E1688_19);
+		guidelineHashMapLegacy.put("ASTM STP 707", GUIDELINE_ASTM_E707_90);
+		guidelineHashMapLegacy.put("According to test methods designated for New Chemical Substances (1974, amended 1998) under Chemical Substances Control Law of Japan (MITI).", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaccumulation Testing of Chemical Substances in Fish according to Concerning Testing of Novel Chemical Substances (Environmental Chemicals Bureau Notification No. 5, Drug Development Bureau, Notification No. 615, 49 Basic Industries Bureau, Notification no. 392, July 1974) and Bioaccumulation in Fish OECD TG 305C (1981)", GUIDELINE_OECD_305C);
+		guidelineHashMapLegacy.put("Bioaccumulation Testing of Chemical Substances in Fishaccording to Concerning Testing of Novel ChemicalSubstances (Environmental Chemicals Bureau Notification No.5, Drug Development Bureau, Notification No. 615, 49 BasicIndustries Bureau, Notification no. 392, July 1974) andBioaccumulation in Fish OECD TG 305C (1981)", GUIDELINE_OECD_305C);
+		guidelineHashMapLegacy.put("Bioaccumulation test of a chemical substance in fish or shellfish provided in the Notice on the Test Method Concerning New Chemical Substances", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaccumulation test of a chemical substance in fish or shellfish provided in the Notice on the Test Method Concerning New Chemical Substances.", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaccumulation test of a chemical substance in fish or shellfish, provided in the Notice on the Test Method Concerning New Chemical Substances", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaccumulation test of chemical cubstance in fish and shellfish, order of the prime minister, the minister of health and welfare, the minister of international trade and industry No 1, Japan, 1974", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaccumulation test of chemical substance in fish and shellfish, order of the prime minister, the minister of health and welfare, the minister of international trade and industry No 1, Japan, 1974", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaccumulation test of chemical substance in fish and shellfish stipulated in the Order Prescribing the Items of the Test Relating to the New Chemical Substance (1974)", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaccumulation test of chemical substances in fish and shellfish, order of the prime minister, the minister of health and welfare, the minister of international trade and industry No 1, Japan, 1974", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioaconcentration study of a chemical substance in fishes and shellfishes Test method relating to a new chemical substance", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioconcentration Study under the procedure described in Japanese Law n.117", GUIDELINE_JAPAN_LAW_117);
+		guidelineHashMapLegacy.put("Bioconcentration in fish, provided in Testing methods for new chemical substances", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioconcentration study of a chemical substance in fishes and shellfishes Test method relating to a new chemical substance", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Bioconcentration test of chemical substances in fish and shellfish (Yakushokuhatsu No. 1121002, Heisei 15.11.13 Seikyoku No.2, Kanpokihatsu No. 031121002)", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("Bioconcentration test of chemical substances in fish and shellfish (Yakushokuhatsu No.1121002, Heisei 15.11.13 Seikyoku No.2, Kanpokihatsu No.031121002, November 21, 2003; the latest revision, November 20,2006))", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("Bioconcentration: Flow-through Fish Test; Council Directive 67/548/EWG C.13", GUIDELINE_EU_C13);
+		guidelineHashMapLegacy.put("Circular on Test Methods of New Chemical Substances (Japan), bioconcentration test (1974).", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Circular on the Japanese Test Methods of New Chemical Substances, bioaccumulation test", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Designed to conform to the then-most-recent draft of the Guidelines for Registering pesticides in the United States (Jan 30, 1978). Krezeminiski et al. (1975. J Agr food Chem 23:1060) and Schultz (1973. J Agr Food Chem 21:186) were used as guides.", GUIDELINE_KREZEMINISKI_SCHULTZ);
+		guidelineHashMapLegacy.put("Five fish exposed to a single concentration of toluene for 3 days in a closed static system. Samples taken daily and analysed to confirm exposure concentration. Renewals made as necessary to maintain concentration. Whole body concentration measured after 3 days exposure. Method details reported in Freitag et al 1982.", GUIDELINE_FREITAG);
+		guidelineHashMapLegacy.put("Guidelines for Preparation of Study Results Submitted When Applying for Registration of Agricultural Chemicals, 2-9-17 Fish Bioconcentration Study (Japan)", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("HPLC, Joint Circular, July 13 1974, issued as the Notice No. 5 by Planning and Co-ordination Bureau, Environment Agency in Japan", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("In accordance with the Law Concerning the Examination and Regulation of Manufacture, etc., of Chemical Substances (Japan 1973. Law No. 117)", GUIDELINE_JAPAN_LAW_117);
+		guidelineHashMapLegacy.put("JIS K 0102-1986, 71", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Japan CSCL bioconcentration test", GUIDELINE_JAPAN_UNSPECIFIED);
+		guidelineHashMapLegacy.put("Japanese Environment Preservation Enterprise Law No.5 & Chemical Invention Law No.615, 49-set office No.392 (Bioaccumulation of chemicals in seafood)", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Japanese METI Guideline according Test methods for New Chemical Compounds", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Japanese guidance on testing of New Chemical Substances: Testing on wohle fish bioconcentration (2006)", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Japanese guideline No. 0331-7 (Testing Methods for New Chemical Substances)", GUIDELINE_JAPAN_CSCL_YAKUSHOKUHATSU_0331_NO7);
+		guidelineHashMapLegacy.put("Kampogyo No. 5 Yakuhatsu No. 615, 49 Kikyoku No. 392, 1974)", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Kanpogyo Notification No. 5, Yakuhatsu Notification No. 615, 49 Kikyoku Notification No. 392", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Kanpogyo Notification No. 5: Director-General of the EnvironmentalHealth Department, Yokuhatsu Notification No. 615: Director-General of the Pharmaceutical Affairs Bureau, and 49 Kikyoku No. 392: Basic Industries Bureau, MITI.", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Law Concerning the Examination and Regulation of Manufacture, etc., of Chemical Substances (Japan 1973 Law. No. 117)", GUIDELINE_JAPAN_LAW_117);
+		guidelineHashMapLegacy.put("MITI (guideline Nr. not specified)", GUIDELINE_JAPAN_UNSPECIFIED);
+		guidelineHashMapLegacy.put("MITI method (1974), corresponding to the previous OECD 305C (1981)", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Methods for Tests Relating to New Chemical Substances: Study of the Accumulation of Chemical Substances in Fish and Shellfish (Notification No. 0331-7 of the Pharmaceutical and Food Safety Bureau, Ministry of Health, Labour and Welfare, 31 March 2011)", GUIDELINE_JAPAN_CSCL_YAKUSHOKUHATSU_0331_NO7);
+		guidelineHashMapLegacy.put("Method for Testing the Degree of Accumulation of Chemical Substances in Fish Body", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Method for Testing the Degree of Accumulation of Chemical Substances in Fish Body stipulated in the Testing Methods for New Chemical Substances (2006). This method is similar to the OECD Guideline 305 (2012).", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Method for Testing the Degree of Accumulation of Chemical Substances in Fish Body, s tipulated in the Testing Methods for New Chemical Substances, Ministry of the Environment, Japan", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("Method: other: ASTM 1978", GUIDELINE_ASTM_STP_657);
+		guidelineHashMapLegacy.put("National standard method", GUIDELINE_EPA_STDMETH_UNSPECIFIED);
+		guidelineHashMapLegacy.put("OECD 319B : Determination of in vitro intrinsic clearance using rainbow trout liver S9 subcellular fraction (RT-S9)", GUIDELINE_OECD_319B);
+		guidelineHashMapLegacy.put("OECD Guideline 305 (Bioaccumulation in Fish: Aqueous and Dietary Exposure) -I: Aqueous Exposure Bioconcentration Fish Test", GUIDELINE_OECD_305I);
+		guidelineHashMapLegacy.put("OECD Guideline 305 (Bioaccumulation in Fish: Aqueous and Dietary Exposure) -II: Minimised Aqueous Exposure Fish Test", GUIDELINE_OECD_305II);
+		guidelineHashMapLegacy.put("OECD Guideline 305 (Bioaccumulation in Fish: Aqueous and Dietary Exposure) -III: Dietary Exposure Bioaccumulation Fish Test", GUIDELINE_OECD_305III);
+		guidelineHashMapLegacy.put("Oliver, B.G. and A.J. Niimi. 1983. Bioconcentration of chlorobenzenes from water by rainbow trout: Correlations with partition coefficients and environmental residues. Environ. Sci. Technol", GUIDELINE_OLIVER_NIIMI);
+		guidelineHashMapLegacy.put("Proposal for Updating Guideline 305, Bioconcentration: Flow-through Fish Test", GUIDELINE_OECD_305);
+		guidelineHashMapLegacy.put("Proposed guidelines of the Environmental Protection Agency as published in the Federal Register July 10, 1978 and modified October 3, 1980; specifically parts 163.62-1l(d) and 163.165-3 entitled Fish Accumulation", GUIDELINE_EPA_OPPTS_850_1730);
+		guidelineHashMapLegacy.put("Springborn protocol including procedures from Macek et al, 1975 and Barrows et al, 1980 with modifications from Fish Bioconcentration Toxicity Test Environmental Effects Test guidelines (EPA, 1982).", GUIDELINE_SPRINGBORN);
+		guidelineHashMapLegacy.put("Test Method Relating to New Chemical Substances <Bioconcentration test of chemical substances in fish and shellfish>", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("Test Method Relating to New Chemical Substances <Bioconcentration test of chemical substances in fish and shellfish>, which prescribes the procedure for testing new chemical substances as required by the Chemical Substance Control Law of Japan", GUIDELINE_JAPAN_YAKUSHOKUHATSU_1121002);
+		guidelineHashMapLegacy.put("The BCF value was determined using the average constant exposition to the 'fatty acids, C16 and C18 and C18-unsatd' (palmitic acid) dissolved in water, 14C-labelled palmitic acid was used and the bio-concentration factor was determined in the golden ide fish (Leuciscus idus melanotus) using the formula:Bioaccumulation factor: BFn= Concentration of chemicals in fish (µg/g); wet weight*/ medium concentration of chemical in water (µg/g); n= 3 days.", "The BCF value was determined using the average constant exposition to the 'fatty acids, C16 and C18 and C18-unsatd' (palmitic acid) dissolved in water, 14C-labelled palmitic acid was used and the bio-concentration factor was determined in the golden ide fish (Leuciscus idus melanotus) using the formula:Bioaccumulation factor: BFn= Concentration of chemicals in fish (µg/g); wet weight*/ medium concentration of chemical in water (µg/g); n= 3 days.");
+		guidelineHashMapLegacy.put("The study was conducted according to the methods described by Branson DR, Blau GE, Alexander HC, and Neely WB (1975). Transactions of the American Fisheries Society, Vol. 104, No. 4: 785-792", GUIDELINE_BRANSON_BLAU_ALEXANDER_NEELY);
+		guidelineHashMapLegacy.put("US EPA OPP 165-4 (Laboratory Studies of Pesticide Accumulation in Fish)", GUIDELINE_EPA_OPP_165_4);
+		guidelineHashMapLegacy.put("US EPA OPPTS 850.1730 (Fish Bioconcentration Test)", GUIDELINE_EPA_OPPTS_850_1730);
+		guidelineHashMapLegacy.put("US-EPA guideline subdivision E 71-6", GUIDELINE_EPA_OPPTS_850_1730);
+		guidelineHashMapLegacy.put("according to the test method relating to new chemical substances (1974, amended 1998), which prescribes the procedure for testing new chemical substances as required by the Chemical Substances Control Law of Japan", GUIDELINE_JAPAN_CSCL_FULL);
+		guidelineHashMapLegacy.put("draft document of the new OECD TG for the S9 assay.", GUIDELINE_OECD_319B);
+		guidelineHashMapLegacy.put("steady state 44 d bioconcentration study with 30 d exposure of fish and monitoring of depuration phase performed according to American Society for Testing and Materials", GUIDELINE_ASTM_UNSPECIFIED);
+		guidelineHashMapLegacy.put("??OECD TG 305C ?Degree of Bioconcentration in Fish??", GUIDELINE_OECD_305C);
 	}
 
 	// ---------------------------------------------------------------------

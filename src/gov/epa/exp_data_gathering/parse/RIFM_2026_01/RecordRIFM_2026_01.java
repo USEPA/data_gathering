@@ -77,7 +77,7 @@ public class RecordRIFM_2026_01 {
 		
 		Estimate estimate = getPropertyValueEstimate();
 		Double duration=Double.parseDouble(this.Duration.replace(" days",""));//works without try/catch
-		BiodegradationPropertyValues.setPropertyValues(er, outputMode, estimate, duration);
+		BiodegradationPropertyValues.setPropertyValues(er, outputMode, estimate, duration);  # TODO: This is broken, the call signature is incorrect
 		
 		return er;
 	}

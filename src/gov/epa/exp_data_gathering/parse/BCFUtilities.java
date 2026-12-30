@@ -3,8 +3,6 @@ package gov.epa.exp_data_gathering.parse;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,7 +17,7 @@ import gov.epa.exp_data_gathering.parse.Arnot2006.ParseArnot2006;
 import gov.epa.exp_data_gathering.parse.Burkhard.ParseBurkhard;
 import gov.epa.exp_data_gathering.parse.ECOTOX.ParseEcotox;
 import gov.epa.exp_data_gathering.parse.ITRC.ParseITRC;
-import gov.epa.exp_data_gathering.parse.QSAR_ToolBox.ParseQSAR_ToolBox;
+import gov.epa.exp_data_gathering.parse.QSAR_ToolBox2.ParseQSAR_ToolBox2;
 
 /**
  * @author TMARTI02
@@ -43,20 +41,25 @@ public class BCFUtilities {
 			createBurkhardFiles(generateOriginalRecords, propertyName);
 			createEcotoxFiles(generateOriginalRecords, propertyName);
 			createITRC_Files(propertyName);
-			createQSAR_ToolboxFiles(generateOriginalRecords);
+			createQSAR_ToolBox2Files(generateOriginalRecords);
 		}
 	}
 
-	private void createQSAR_ToolboxFiles(boolean generateOriginalRecords) {
-		// String [] filenames= {ParseQSAR_ToolBox.fileNameBCF_ECHA_REACH,
-		// ParseQSAR_ToolBox.fileNameBCF_Canada,
-		// ParseQSAR_ToolBox.fileNameBCF_CEFIC, ParseQSAR_ToolBox.fileNameBCF_NITE};
+	private void createQSAR_ToolBox2Files(boolean generateOriginalRecords) {
+		// String [] filenames= {ParseQSAR_ToolBox2.fileNameBCF_ECHA_REACH,
+		// ParseQSAR_ToolBox2.fileNameBCF_Canada,
+		// ParseQSAR_ToolBox2.fileNameBCF_CEFIC, ParseQSAR_ToolBox2.fileNameBCF_NITE};
 
-		String[] filenames = { ParseQSAR_ToolBox.fileNameBCF_ECHA_REACHNew,
-				ParseQSAR_ToolBox.fileNameBCF_ECHA_REACHNew2, ParseQSAR_ToolBox.fileNameBCF_CanadaNew,
-				ParseQSAR_ToolBox.fileNameBCF_CEFICNew, ParseQSAR_ToolBox.fileNameBCF_NITENew };
+		// String[] filenames = { ParseQSAR_ToolBox2.fileNameBCF_ECHA_REACHNew,
+		// 		ParseQSAR_ToolBox2.fileNameBCF_ECHA_REACHNew2, ParseQSAR_ToolBox2.fileNameBCF_CanadaNew,
+		// 		ParseQSAR_ToolBox2.fileNameBCF_CEFICNew, ParseQSAR_ToolBox2.fileNameBCF_NITENew };
+
+		String[] filenames = { ParseQSAR_ToolBox2.fileNameBCF_ECHA_REACHNew,
+				ParseQSAR_ToolBox2.fileNameBCF_CanadaNew,
+				ParseQSAR_ToolBox2.fileNameBCF_CEFICNew, ParseQSAR_ToolBox2.fileNameBCF_NITENew };
+		
 		for (String filename : filenames) {
-			ParseQSAR_ToolBox p = new ParseQSAR_ToolBox(filename);
+			ParseQSAR_ToolBox2 p = new ParseQSAR_ToolBox2(filename);
 			p.generateOriginalJSONRecords = generateOriginalRecords;// *** set to true on first run
 			p.removeDuplicates = false;
 			p.writeJsonExperimentalRecordsFile = true;
@@ -356,6 +359,11 @@ public class BCFUtilities {
 		public static String normalizeTestGuideline(String raw) {
 			if (raw == null || raw.trim().isEmpty())
 				return "";
+
+			if (ExperimentalConstants.guidelineHashMapLegacy.containsKey(raw)) {
+				return ExperimentalConstants.guidelineHashMapLegacy.get(raw);
+			}
+
 			String s = cleanGuidelineOECD(raw);
 			s = preClean(s);
 			s = fixSpelling(s);
@@ -430,6 +438,17 @@ public class BCFUtilities {
 				s = tidyCapitalization(s);
 				return s;
 			}
+		}
+
+		public static String mapTestGuidelineLegacy(String raw) {
+			if (raw == null || raw.trim().isEmpty())
+				return raw;
+
+			if (ExperimentalConstants.guidelineHashMapLegacy.containsKey(raw)) {
+				return ExperimentalConstants.guidelineHashMapLegacy.get(raw);
+			}
+			
+			return raw;
 		}
 
 		// --- Patterns ---
@@ -582,16 +601,27 @@ public class BCFUtilities {
 		public static Set<String> unhandledSites = new HashSet<>();
 		public static Set<String> badSites = new HashSet<>();
 
+		private static String lookupEcotoxResponseSite(String site) {
+			if (site == null) {
+				return null;
+			}
+
+			String mappedSite = ExperimentalConstants.ecotoxResponseSiteMap.get(site);
+			if (mappedSite == null) {
+				mappedSite = ExperimentalConstants.ecotoxResponseSiteMap.get(site.toUpperCase(Locale.ROOT));
+			}
+			return mappedSite;
+		}
+
 		public static String normalizeResponseSite(String responseSite) {
 			if (responseSite == null)
 				return null;
 			String s = responseSite.trim().toLowerCase();
 
 			// For values that need to be converted, check for them first
-			if (ExperimentalConstants.ecotoxResponseSiteMap.keySet().contains(s)) {
-				s = ExperimentalConstants.ecotoxResponseSiteMap.get(s).trim().toLowerCase();
-			} else if (ExperimentalConstants.ecotoxResponseSiteMap.keySet().contains(s.toUpperCase())) {
-				s = ExperimentalConstants.ecotoxResponseSiteMap.get(s.toUpperCase()).trim().toLowerCase();
+			String mappedSite = lookupEcotoxResponseSite(s);
+			if (mappedSite != null) {
+				s = mappedSite.trim().toLowerCase();
 			}
 
 			// Clean and prep responseSite for iteration
@@ -649,10 +679,9 @@ public class BCFUtilities {
 			String s = responseSite.trim().toLowerCase();
 
 			// For values that need to be converted, check for them first
-			if (ExperimentalConstants.ecotoxResponseSiteMap.keySet().contains(s)) {
-				s = ExperimentalConstants.ecotoxResponseSiteMap.get(s).trim().toLowerCase();
-			} else if (ExperimentalConstants.ecotoxResponseSiteMap.keySet().contains(s.toUpperCase())) {
-				s = ExperimentalConstants.ecotoxResponseSiteMap.get(s.toUpperCase()).trim().toLowerCase();
+			String mappedSite = lookupEcotoxResponseSite(s);
+			if (mappedSite != null) {
+				s = mappedSite.trim().toLowerCase();
 			}
 
 			// Clean and prep responseSite for iteration
@@ -725,7 +754,8 @@ public class BCFUtilities {
 					String[] sites = extracted.split(",");
 					responseSite = "";
 					for (String s : sites) {
-						responseSite += ExperimentalConstants.ecotoxResponseSiteMap.get(s) + ", ";
+						String mappedSite = lookupEcotoxResponseSite(s.trim());
+						responseSite += (mappedSite != null ? mappedSite : s.trim()) + ", ";
 					}
 					responseSite = responseSite.substring(0, responseSite.length() - 2);
 				}

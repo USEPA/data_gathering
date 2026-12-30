@@ -566,7 +566,9 @@ public class BcfQSARMapper implements QSARRecordMapper {
 				}
 				
 //				System.out.println(guideline);
-				BCFUtilities.setOecd305Parameters(er);
+				if (guideline != null && guideline.equals(ExperimentalConstants.GUIDELINE_OECD_305)) {
+					BCFUtilities.setOecd305Parameters(er);
+				}
 			} else {
 				// TODO Set to flow-through and what else?
 //				er.experimental_parameters.put(ExperimentalConstants.expParamExposureType, "Flow-through");
@@ -867,7 +869,7 @@ public class BcfQSARMapper implements QSARRecordMapper {
 			
 			String normalizedGuideline=BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(guideline);
 //			String normalizedGuideline = TestGuidelineFormatter.normalizeTestGuidelineUsingMap(guideline);
-
+			normalizedGuideline = BCFUtilities.TestGuidelineFormatter.mapTestGuidelineLegacy(normalizedGuideline);
 			
 			if(normalizedGuideline!=null) {
 				er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, normalizedGuideline);
@@ -923,7 +925,7 @@ public class BcfQSARMapper implements QSARRecordMapper {
 			double conversionNumerator = 1.0;
 			if (unitStrings[0].contains("mg")) {
 				conversionNumerator = 1 / 1000.0;
-			} else if (unitStrings[0].contains("µg")) {
+			} else if (unitStrings[0].contains("ï¿½g")) {
 				conversionNumerator = 1 / 1000000.0;
 			}
 

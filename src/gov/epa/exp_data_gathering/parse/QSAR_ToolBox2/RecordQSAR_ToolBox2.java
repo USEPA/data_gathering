@@ -766,6 +766,8 @@ public class RecordQSAR_ToolBox2 {
 				guideline = ExperimentalConstants.guidelineHashMap.get(guideline);
 			}
 
+			guideline = BCFUtilities.TestGuidelineFormatter.mapTestGuidelineLegacy(guideline);
+
 			if (guideline != null && guideline.length() > 0) {
 				er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, guideline);
 			}

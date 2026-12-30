@@ -281,7 +281,7 @@ public class TestGuidelineFormatter {
         if (n.contains(ExperimentalConstants.JAPAN_LAW117_KEY1)
                 || n.contains(ExperimentalConstants.JAPAN_LAW117_KEY2)
                 || n.contains(ExperimentalConstants.JAPAN_LAW117_KEY3)) {
-            return ExperimentalConstants.GUIDELINE_JAPAN_LAW117;
+            return ExperimentalConstants.GUIDELINE_JAPAN_LAW_117;
         }
 
         if (n.contains(ExperimentalConstants.JAPAN_KANPOGYO_KEY)
@@ -298,7 +298,7 @@ public class TestGuidelineFormatter {
                         && n.contains(ExperimentalConstants.JAPAN_KIKYOKU_KEY)) {
                     return ExperimentalConstants.GUIDELINE_JAPAN_CSCL_FULL;
                 }
-                return ExperimentalConstants.GUIDELINE_JAPAN_CSCL;
+                return ExperimentalConstants.GUIDELINE_JAPAN_UNSPECIFIED;
             }
 
             if (n.contains(ExperimentalConstants.JAPAN_KANPOGYO_KEY)

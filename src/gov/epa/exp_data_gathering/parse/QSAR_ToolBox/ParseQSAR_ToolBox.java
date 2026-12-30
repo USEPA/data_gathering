@@ -22,11 +22,8 @@ import com.google.gson.reflect.TypeToken;
 import gov.epa.QSAR.utilities.JsonUtilities;
 import gov.epa.api.ExperimentalConstants;
 import gov.epa.exp_data_gathering.parse.BCFUtilities;
-import gov.epa.exp_data_gathering.parse.BiodegradationPropertyValues;
 import gov.epa.exp_data_gathering.parse.CompareExperimentalRecords;
 import gov.epa.exp_data_gathering.parse.CompareExperimentalRecords.ExperimentalRecordManipulator;
-import gov.epa.exp_data_gathering.parse.EChemPortal.RecordEChemPortal;
-import gov.epa.exp_data_gathering.parse.ExcelSourceReader;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecord;
 import gov.epa.exp_data_gathering.parse.ExperimentalRecords;
 import gov.epa.exp_data_gathering.parse.JsonFieldChecker;
@@ -199,7 +196,7 @@ public class ParseQSAR_ToolBox extends Parse {
 				src="NITE";
 			}
 			
-			if (ExperimentalConstants.strPercentageBiodegradation.equalsIgnoreCase(propertyName)) {
+			if (ExperimentalConstants.strPercentBiodegradation.equalsIgnoreCase(propertyName)) {
 				init("Percent Biodegradation "+outputGuideline+" "+src+" "+fileDate);
 			} else if (ExperimentalConstants.strRBIODEG.equalsIgnoreCase(propertyName)) {
 				init("RBiodeg "+outputGuideline+" "+src+" "+fileDate);

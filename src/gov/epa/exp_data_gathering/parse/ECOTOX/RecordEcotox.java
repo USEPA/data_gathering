@@ -1347,6 +1347,18 @@ public class RecordEcotox {
 //					||  guideline.contains("OECD BIOCONCENTRATION TEST 305 (OECD, 1996)")) ) {
 //				normalizedGuideline="OECD Guideline 305";
 //			}
+
+			normalizedGuideline = BCFUtilities.TestGuidelineFormatter.mapTestGuidelineLegacy(normalizedGuideline);
+
+			if (normalizedGuideline != null && normalizedGuideline.equals(ExperimentalConstants.GUIDELINE_EPA_OPPTS_850)) {
+				if (er.experimental_parameters.containsKey(ExperimentalConstants.expParamSpeciesSupercategory)) {
+					if (er.experimental_parameters.get(ExperimentalConstants.expParamSpeciesSupercategory).equals("Fish")) {
+						normalizedGuideline = ExperimentalConstants.GUIDELINE_EPA_OPPTS_850_1730;
+					} else if (er.experimental_parameters.get(ExperimentalConstants.expParamSpeciesSupercategory).equals("Molluscs")) {
+						normalizedGuideline = ExperimentalConstants.GUIDELINE_EPA_OPPTS_850_1710;
+					}
+				}
+			}
 			
 
 			if (normalizedGuideline != null && !normalizedGuideline.isEmpty()) {
@@ -1355,7 +1367,7 @@ public class RecordEcotox {
 			
 //			System.out.println(guideline+"\t"+normalizedGuideline);
 			
-			if (guideline.equals(ExperimentalConstants.GUIDELINE_OECD_305)) {
+			if (guideline.equals(ExperimentalConstants.GUIDELINE_OECD_305) || (normalizedGuideline != null && normalizedGuideline.equals(ExperimentalConstants.GUIDELINE_OECD_305))) {
 				BCFUtilities.setOecd305Parameters(er);
 			}
 			
@@ -1365,7 +1377,7 @@ public class RecordEcotox {
 //			}
 			
 			
-			if(er.keep ) {
+			if(er.keep) {
 				//Only track the fish entries to reduce to manageable level
 				if(er.experimental_parameters.containsKey(ExperimentalConstants.expParamSpeciesSupercategory)) {
 					if(er.experimental_parameters.get(ExperimentalConstants.expParamSpeciesSupercategory).equals("Fish")) {

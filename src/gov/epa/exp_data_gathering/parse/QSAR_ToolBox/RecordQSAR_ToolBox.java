@@ -2610,10 +2610,10 @@ public class RecordQSAR_ToolBox {
 		// Handle propagation of assumed guideline information
 		if (er.experimental_parameters.get(ExperimentalConstants.expParamGuideline) != null) {
 			if (er.experimental_parameters.get(ExperimentalConstants.expParamGuideline)
-					.equals(ExperimentalConstants.guidelineOecd305)) {
+					.equals(ExperimentalConstants.GUIDELINE_OECD_305)) {
 				BCFUtilities.setOecd305Parameters(er);
 			} else if (er.experimental_parameters.get(ExperimentalConstants.expParamGuideline).toString()
-					.contains("850.1730")) {
+					.contains(ExperimentalConstants.GUIDELINE_EPA_OPPTS_850)) {
 				BCFUtilities.setOecd305Parameters(er);
 				er.updateNote("OPPTS 850.1730 guideline assumed to be similar enough to OECD 305 to update parameters");
 			}

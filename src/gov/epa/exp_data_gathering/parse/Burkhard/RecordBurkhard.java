@@ -738,7 +738,7 @@ public class RecordBurkhard {
 
 		if (OECD_305 != null) {
 			if (OECD_305.toLowerCase().equals("yes")) {
-				String raw = ExperimentalConstants.guidelineOecd305;
+				String raw = ExperimentalConstants.GUIDELINE_OECD_305;
 				er.experimental_parameters.put(ExperimentalConstants.expParamGuideline, BCFUtilities.TestGuidelineFormatter.normalizeTestGuideline(raw));
 				BCFUtilities.setOecd305Parameters(er);
 			} else if (OECD_305.toLowerCase().equals("no")) {

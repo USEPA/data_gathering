@@ -77,7 +77,7 @@ public class ParseEChemPortal extends Parse {
 		String subfolder;
 		
 	
-		if (ExperimentalConstants.strPercentageBiodegradation.equalsIgnoreCase(property)) {
+		if (ExperimentalConstants.strPercentBiodegradation.equalsIgnoreCase(property)) {
 			subfolder = "Percent Biodegradation "+RecordEChemPortal.outputTestGuideline+" ECHA REACH "+fileDate;
 		} else if (ExperimentalConstants.strRBIODEG.equalsIgnoreCase(property)) {
 //			subfolder = "RBiodeg 301 F ECHA Reach";
